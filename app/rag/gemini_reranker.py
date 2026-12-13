@@ -14,55 +14,39 @@ from app.rag.schemas import RetrievedEvidence
 
 
 class RerankItem(BaseModel):
-
     evidence_id: int = Field(
-        description=(
-            "The 1-based evidence ID from "
-            "the provided evidence list."
-        )
+        description=("The 1-based evidence ID from the provided evidence list.")
     )
 
     score: float = Field(
         ge=0.0,
         le=1.0,
-        description=(
-            "Relevance score between 0.0 and 1.0."
-        ),
+        description=("Relevance score between 0.0 and 1.0."),
     )
 
 
 class RerankResponse(BaseModel):
-
     rankings: list[RerankItem]
 
 
 @dataclass(frozen=True)
 class RerankResult:
-
     evidence_id: int
 
     score: float
 
 
 class GeminiReranker:
-
     def __init__(self) -> None:
 
         settings = get_settings()
 
         if not settings.gemini_api_key:
+            raise ValueError("Gemini API key is not configured.")
 
-            raise ValueError(
-                "Gemini API key is not configured."
-            )
+        self.client = genai.Client(api_key=settings.gemini_api_key)
 
-        self.client = genai.Client(
-            api_key=settings.gemini_api_key
-        )
-
-        self.model = (
-            settings.gemini_model
-        )
+        self.model = settings.gemini_model
 
     async def rerank(
         self,
@@ -83,46 +67,25 @@ class GeminiReranker:
         )
 
         try:
-
-            response = (
-                await self.client.aio.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type=(
-                            "application/json"
-                        ),
-                        response_schema=(
-                            RerankResponse
-                        ),
-                    ),
-                )
+            response = await self.client.aio.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type=("application/json"),
+                    response_schema=(RerankResponse),
+                ),
             )
 
         except ClientError as exc:
+            print("\n========== GEMINI RERANKER ERROR ==========")
 
-            print(
-                "\n"
-                "========== GEMINI RERANKER ERROR "
-                "=========="
-            )
+            print(f"Type: {type(exc).__name__}")
 
-            print(
-                f"Type: {type(exc).__name__}"
-            )
+            print(f"Code: {getattr(exc, 'code', None)}")
 
-            print(
-                f"Code: {getattr(exc, 'code', None)}"
-            )
+            print(f"Message: {exc}")
 
-            print(
-                f"Message: {exc}"
-            )
-
-            print(
-                "======================================"
-                "============\n"
-            )
+            print("==================================================\n")
 
             return self._fallback(
                 evidence=evidence,
@@ -130,29 +93,15 @@ class GeminiReranker:
             )
 
         except ServerError as exc:
+            print("\n====== GEMINI RERANKER SERVER ERROR ======")
 
-            print(
-                "\n"
-                "====== GEMINI RERANKER SERVER ERROR "
-                "======"
-            )
+            print(f"Type: {type(exc).__name__}")
 
-            print(
-                f"Type: {type(exc).__name__}"
-            )
+            print(f"Code: {getattr(exc, 'code', None)}")
 
-            print(
-                f"Code: {getattr(exc, 'code', None)}"
-            )
+            print(f"Message: {exc}")
 
-            print(
-                f"Message: {exc}"
-            )
-
-            print(
-                "======================================"
-                "============\n"
-            )
+            print("==================================================\n")
 
             return self._fallback(
                 evidence=evidence,
@@ -160,25 +109,13 @@ class GeminiReranker:
             )
 
         except Exception as exc:
+            print("\n====== GEMINI RERANKER UNEXPECTED ERROR ======")
 
-            print(
-                "\n"
-                "====== GEMINI RERANKER UNEXPECTED "
-                "ERROR ======"
-            )
+            print(f"Type: {type(exc).__name__}")
 
-            print(
-                f"Type: {type(exc).__name__}"
-            )
+            print(f"Message: {exc}")
 
-            print(
-                f"Message: {exc}"
-            )
-
-            print(
-                "======================================"
-                "============\n"
-            )
+            print("==================================================\n")
 
             return self._fallback(
                 evidence=evidence,
@@ -191,11 +128,7 @@ class GeminiReranker:
             None,
         )
 
-        if (
-            not text
-            or not text.strip()
-        ):
-
+        if not text or not text.strip():
             return self._fallback(
                 evidence=evidence,
                 top_k=top_k,
@@ -206,7 +139,6 @@ class GeminiReranker:
         )
 
         if not rankings:
-
             return self._fallback(
                 evidence=evidence,
                 top_k=top_k,
@@ -230,26 +162,17 @@ class GeminiReranker:
             evidence,
             start=1,
         ):
-
             sections.append(
                 "\n".join(
                     [
                         f"Evidence ID: {index}",
-                        (
-                            f"Document: "
-                            f"{item.document_name}"
-                        ),
-                        (
-                            f"Content: "
-                            f"{item.content}"
-                        ),
+                        (f"Document: {item.document_name}"),
+                        (f"Content: {item.content}"),
                     ]
                 )
             )
 
-        evidence_text = "\n\n".join(
-            sections
-        )
+        evidence_text = "\n\n".join(sections)
 
         return f"""
 You are a retrieval reranking system.
@@ -287,48 +210,27 @@ Important rules:
     ) -> list[RerankResult]:
 
         try:
+            data = json.loads(text)
 
-            data = json.loads(
-                text
-            )
-
-            parsed = (
-                RerankResponse.model_validate(
-                    data
-                )
-            )
+            parsed = RerankResponse.model_validate(data)
 
         except Exception:
-
             return []
 
-        results: list[
-            RerankResult
-        ] = []
+        results: list[RerankResult] = []
 
         seen_ids: set[int] = set()
 
         for item in parsed.rankings:
-
-            if (
-                item.evidence_id
-                in seen_ids
-            ):
-
+            if item.evidence_id in seen_ids:
                 return []
 
-            seen_ids.add(
-                item.evidence_id
-            )
+            seen_ids.add(item.evidence_id)
 
             results.append(
                 RerankResult(
-                    evidence_id=(
-                        item.evidence_id
-                    ),
-                    score=float(
-                        item.score
-                    ),
+                    evidence_id=(item.evidence_id),
+                    score=float(item.score),
                 )
             )
 
@@ -349,15 +251,9 @@ Important rules:
             )
         }
 
-        ranking_ids = {
-            item.evidence_id
-            for item in rankings
-        }
+        ranking_ids = {item.evidence_id for item in rankings}
 
-        if ranking_ids != set(
-            evidence_by_id.keys()
-        ):
-
+        if ranking_ids != set(evidence_by_id.keys()):
             return GeminiReranker._fallback(
                 evidence=evidence,
                 top_k=top_k,
@@ -369,15 +265,10 @@ Important rules:
             reverse=True,
         )
 
-        results: list[
-            RetrievedEvidence
-        ] = []
+        results: list[RetrievedEvidence] = []
 
         for item in ranked[:top_k]:
-
-            original = evidence_by_id[
-                item.evidence_id
-            ]
+            original = evidence_by_id[item.evidence_id]
 
             updated = original.model_copy(
                 update={
@@ -385,9 +276,7 @@ Important rules:
                 }
             )
 
-            results.append(
-                updated
-            )
+            results.append(updated)
 
         return results
 

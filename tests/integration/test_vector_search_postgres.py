@@ -20,21 +20,13 @@ from app.retrieval.vector_search import (
     VectorSearch,
 )
 
-TENANT_A = uuid.UUID(
-    "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-)
+TENANT_A = uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
 
-TENANT_B = uuid.UUID(
-    "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
-)
+TENANT_B = uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
 
-USER_A = uuid.UUID(
-    "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01"
-)
+USER_A = uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01")
 
-USER_B = uuid.UUID(
-    "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01"
-)
+USER_B = uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01")
 
 
 def make_embedding(
@@ -65,13 +57,10 @@ async def db_session() -> AsyncSession:
     )
 
     async with session_factory() as session:
-
         try:
-
             yield session
 
         finally:
-
             await session.rollback()
 
             await session.execute(
@@ -123,10 +112,7 @@ async def test_vector_search_returns_relevant_chunk(
         id=uuid.uuid4(),
         document_id=document.id,
         tenant_id=TENANT_A,
-        content=(
-            "Employees must obtain manager approval "
-            "before international travel."
-        ),
+        content=("Employees must obtain manager approval before international travel."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -143,9 +129,7 @@ async def test_vector_search_returns_relevant_chunk(
 
     await db_session.commit()
 
-    search = VectorSearch(
-        db_session
-    )
+    search = VectorSearch(db_session)
 
     results = await search.search(
         query_embedding=make_embedding(1.0),
@@ -155,15 +139,9 @@ async def test_vector_search_returns_relevant_chunk(
 
     assert results
 
-    assert (
-        results[0].chunk.id
-        == chunk.id
-    )
+    assert results[0].chunk.id == chunk.id
 
-    assert (
-        results[0].document_name
-        == "tenant_a_policy.pdf"
-    )
+    assert results[0].document_name == "tenant_a_policy.pdf"
 
     assert results[0].distance == pytest.approx(
         0.0,
@@ -237,9 +215,7 @@ async def test_vector_search_enforces_tenant_isolation(
 
     await db_session.commit()
 
-    search = VectorSearch(
-        db_session
-    )
+    search = VectorSearch(db_session)
 
     results = await search.search(
         query_embedding=make_embedding(1.0),
@@ -247,20 +223,11 @@ async def test_vector_search_enforces_tenant_isolation(
         top_k=10,
     )
 
-    result_chunk_ids = {
-        result.chunk.id
-        for result in results
-    }
+    result_chunk_ids = {result.chunk.id for result in results}
 
-    assert (
-        tenant_a_chunk.id
-        in result_chunk_ids
-    )
+    assert tenant_a_chunk.id in result_chunk_ids
 
-    assert (
-        tenant_b_chunk.id
-        not in result_chunk_ids
-    )
+    assert tenant_b_chunk.id not in result_chunk_ids
 
 
 @pytest.mark.asyncio
@@ -329,9 +296,7 @@ async def test_vector_search_ignores_non_indexed_documents(
 
     await db_session.commit()
 
-    search = VectorSearch(
-        db_session
-    )
+    search = VectorSearch(db_session)
 
     results = await search.search(
         query_embedding=make_embedding(1.0),
@@ -339,20 +304,11 @@ async def test_vector_search_ignores_non_indexed_documents(
         top_k=10,
     )
 
-    result_chunk_ids = {
-        result.chunk.id
-        for result in results
-    }
+    result_chunk_ids = {result.chunk.id for result in results}
 
-    assert (
-        indexed_chunk.id
-        in result_chunk_ids
-    )
+    assert indexed_chunk.id in result_chunk_ids
 
-    assert (
-        processing_chunk.id
-        not in result_chunk_ids
-    )
+    assert processing_chunk.id not in result_chunk_ids
 
 
 @pytest.mark.asyncio
@@ -410,9 +366,7 @@ async def test_vector_search_respects_distance_threshold(
 
     await db_session.commit()
 
-    search = VectorSearch(
-        db_session
-    )
+    search = VectorSearch(db_session)
 
     results = await search.search(
         query_embedding=make_embedding(1.0),
@@ -420,20 +374,11 @@ async def test_vector_search_respects_distance_threshold(
         top_k=10,
     )
 
-    result_chunk_ids = {
-        result.chunk.id
-        for result in results
-    }
+    result_chunk_ids = {result.chunk.id for result in results}
 
-    assert (
-        relevant_chunk.id
-        in result_chunk_ids
-    )
+    assert relevant_chunk.id in result_chunk_ids
 
-    assert (
-        distant_chunk.id
-        not in result_chunk_ids
-    )
+    assert distant_chunk.id not in result_chunk_ids
 
 
 @pytest.mark.asyncio
@@ -457,7 +402,6 @@ async def test_vector_search_respects_top_k(
     chunks = []
 
     for index in range(5):
-
         embedding = make_embedding(1.0)
 
         chunk = DocumentChunk(
@@ -474,19 +418,13 @@ async def test_vector_search_respects_top_k(
 
         chunks.append(chunk)
 
-    db_session.add(
-        document
-    )
+    db_session.add(document)
 
-    db_session.add_all(
-        chunks
-    )
+    db_session.add_all(chunks)
 
     await db_session.commit()
 
-    search = VectorSearch(
-        db_session
-    )
+    search = VectorSearch(db_session)
 
     results = await search.search(
         query_embedding=make_embedding(1.0),

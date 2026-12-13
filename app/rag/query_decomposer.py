@@ -90,25 +90,16 @@ User question:
                 str(exc),
             )
 
-            return [
-                DecomposedQuery(
-                    query=normalized_question
-                )
-            ]
+            return [DecomposedQuery(query=normalized_question)]
 
         queries = self._parse_response(response)
 
         if not queries:
             logger.warning(
-                "Query decomposition returned no valid queries; "
-                "falling back to original question."
+                "Query decomposition returned no valid queries; falling back to original question."
             )
 
-            return [
-                DecomposedQuery(
-                    query=normalized_question
-                )
-            ]
+            return [DecomposedQuery(query=normalized_question)]
 
         return queries[: self.MAX_QUERIES]
 
@@ -132,16 +123,10 @@ User question:
         if text.startswith("```"):
             lines = text.splitlines()
 
-            if (
-                lines
-                and lines[0].strip().startswith("```")
-            ):
+            if lines and lines[0].strip().startswith("```"):
                 lines = lines[1:]
 
-            if (
-                lines
-                and lines[-1].strip() == "```"
-            ):
+            if lines and lines[-1].strip() == "```":
                 lines = lines[:-1]
 
             text = "\n".join(lines).strip()

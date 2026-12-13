@@ -9,7 +9,6 @@ class TextChunk:
 
 
 class TextChunker:
-
     def __init__(
         self,
         chunk_size: int = 1000,
@@ -17,19 +16,13 @@ class TextChunker:
     ) -> None:
 
         if chunk_size <= 0:
-            raise ValueError(
-                "chunk_size must be positive."
-            )
+            raise ValueError("chunk_size must be positive.")
 
         if overlap < 0:
-            raise ValueError(
-                "overlap cannot be negative."
-            )
+            raise ValueError("overlap cannot be negative.")
 
         if overlap >= chunk_size:
-            raise ValueError(
-                "overlap must be smaller than chunk_size."
-            )
+            raise ValueError("overlap must be smaller than chunk_size.")
 
         self.chunk_size = chunk_size
         self.overlap = overlap
@@ -51,18 +44,14 @@ class TextChunker:
         chunk_index = 0
 
         while start < len(text):
-
             end = min(
                 start + self.chunk_size,
                 len(text),
             )
 
-            chunk_text = text[
-                start:end
-            ].strip()
+            chunk_text = text[start:end].strip()
 
             if chunk_text:
-
                 chunks.append(
                     TextChunk(
                         text=chunk_text,

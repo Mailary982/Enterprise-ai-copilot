@@ -36,9 +36,7 @@ async def liveness() -> dict[str, str]:
 
 @router.get("/ready")
 async def readiness(
-    db: AsyncSession = Depends(
-        get_db
-    ),
+    db: AsyncSession = Depends(get_db),
 ) -> dict[str, str]:
     """
     Readiness probe.
@@ -48,17 +46,11 @@ async def readiness(
     """
 
     try:
-
-        await db.execute(
-            text("SELECT 1")
-        )
+        await db.execute(text("SELECT 1"))
 
     except Exception as exc:
-
         raise HTTPException(
-            status_code=(
-                status.HTTP_503_SERVICE_UNAVAILABLE
-            ),
+            status_code=(status.HTTP_503_SERVICE_UNAVAILABLE),
             detail={
                 "status": "not_ready",
                 "reason": "database_unavailable",

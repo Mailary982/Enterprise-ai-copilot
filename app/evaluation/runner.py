@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Protocol
+from uuid import UUID
 
 from app.evaluation.metrics import (
     calculate_citation_metrics,
@@ -21,8 +22,7 @@ class EvaluationExecutor(Protocol):
     async def __call__(
         self,
         case: EvaluationCase,
-    ) -> EvaluationObservation:
-        ...
+    ) -> EvaluationObservation: ...
 
 
 @dataclass(frozen=True)
@@ -31,8 +31,8 @@ class EvaluationObservation:
     Raw observations collected from the RAG system.
     """
 
-    retrieved_chunk_ids: list
-    cited_chunk_ids: list
+    retrieved_chunk_ids: list[UUID]
+    cited_chunk_ids: list[UUID]
 
 
 @dataclass(frozen=True)
@@ -96,74 +96,50 @@ class EvaluationRunner:
     ) -> None:
 
         if evaluator is not None and executor is not None:
-            raise ValueError(
-                "Provide either evaluator or executor, not both."
-            )
+            raise ValueError("Provide either evaluator or executor, not both.")
 
-        resolved_evaluator = (
-            evaluator
-            if evaluator is not None
-            else executor
-        )
+        resolved_evaluator = evaluator if evaluator is not None else executor
 
         if resolved_evaluator is None:
-            raise ValueError(
-                "An evaluator or executor must be provided."
-            )
+            raise ValueError("An evaluator or executor must be provided.")
 
         if retrieval_k < 1:
-            raise ValueError(
-                "retrieval_k must be >= 1."
-            )
+            raise ValueError("retrieval_k must be >= 1.")
 
         if min_recall_at_k is not None:
             minimum_recall = min_recall_at_k
 
         if min_citation_precision is not None:
-            minimum_citation_precision = (
-                min_citation_precision
-            )
+            minimum_citation_precision = min_citation_precision
 
         if min_citation_recall is not None:
-            minimum_citation_recall = (
-                min_citation_recall
-            )
+            minimum_citation_recall = min_citation_recall
 
         self.evaluator = resolved_evaluator
         self.executor = resolved_evaluator
 
         self.retrieval_k = retrieval_k
 
-        self.minimum_recall = (
-            self._validate_threshold(
-                minimum_recall,
-                "minimum_recall",
-            )
+        self.minimum_recall = self._validate_threshold(
+            minimum_recall,
+            "minimum_recall",
         )
 
-        self.minimum_citation_precision = (
-            self._validate_threshold(
-                minimum_citation_precision,
-                "minimum_citation_precision",
-            )
+        self.minimum_citation_precision = self._validate_threshold(
+            minimum_citation_precision,
+            "minimum_citation_precision",
         )
 
-        self.minimum_citation_recall = (
-            self._validate_threshold(
-                minimum_citation_recall,
-                "minimum_citation_recall",
-            )
+        self.minimum_citation_recall = self._validate_threshold(
+            minimum_citation_recall,
+            "minimum_citation_recall",
         )
 
         self.min_recall_at_k = self.minimum_recall
 
-        self.min_citation_precision = (
-            self.minimum_citation_precision
-        )
+        self.min_citation_precision = self.minimum_citation_precision
 
-        self.min_citation_recall = (
-            self.minimum_citation_recall
-        )
+        self.min_citation_recall = self.minimum_citation_recall
 
         self.retrieval_only = retrieval_only
 
@@ -174,9 +150,7 @@ class EvaluationRunner:
     ) -> float:
 
         if not 0.0 <= value <= 1.0:
-            raise ValueError(
-                f"{name} must be between 0 and 1."
-            )
+            raise ValueError(f"{name} must be between 0 and 1.")
 
         return float(value)
 
@@ -187,43 +161,25 @@ class EvaluationRunner:
 
         observation = await self.evaluator(case)
 
-        retrieval_metrics = (
-            calculate_retrieval_metrics(
-                retrieved_chunk_ids=(
-                    observation.retrieved_chunk_ids
-                ),
-                expected_chunk_ids=(
-                    case.expected_chunk_ids
-                ),
-                k=self.retrieval_k,
-            )
+        retrieval_metrics = calculate_retrieval_metrics(
+            retrieved_chunk_ids=(observation.retrieved_chunk_ids),
+            expected_chunk_ids=(case.expected_chunk_ids),
+            k=self.retrieval_k,
         )
 
-        citation_metrics = (
-            calculate_citation_metrics(
-                cited_chunk_ids=(
-                    observation.cited_chunk_ids
-                ),
-                expected_chunk_ids=(
-                    case.expected_citations
-                ),
-            )
+        citation_metrics = calculate_citation_metrics(
+            cited_chunk_ids=(observation.cited_chunk_ids),
+            expected_chunk_ids=(case.expected_citations),
         )
 
         if self.retrieval_only:
-            passed = (
-                retrieval_metrics.recall_at_k
-                >= self.minimum_recall
-            )
+            passed = retrieval_metrics.recall_at_k >= self.minimum_recall
 
         else:
             passed = (
-                retrieval_metrics.recall_at_k
-                >= self.minimum_recall
-                and citation_metrics.precision
-                >= self.minimum_citation_precision
-                and citation_metrics.recall
-                >= self.minimum_citation_recall
+                retrieval_metrics.recall_at_k >= self.minimum_recall
+                and citation_metrics.precision >= self.minimum_citation_precision
+                and citation_metrics.recall >= self.minimum_citation_recall
             )
 
         return EvaluationResult(
@@ -264,47 +220,25 @@ class EvaluationRunner:
                 average_citation_recall=0.0,
             )
 
-        passed_cases = sum(
-            1
-            for result in results
-            if result.passed
-        )
+        passed_cases = sum(1 for result in results if result.passed)
 
-        failed_cases = (
-            total_cases - passed_cases
-        )
+        failed_cases = total_cases - passed_cases
 
         return EvaluationSummary(
             total_cases=total_cases,
             passed_cases=passed_cases,
             failed_cases=failed_cases,
             average_recall_at_k=(
-                sum(
-                    result.retrieval.recall_at_k
-                    for result in results
-                )
-                / total_cases
+                sum(result.retrieval.recall_at_k for result in results) / total_cases
             ),
             average_reciprocal_rank=(
-                sum(
-                    result.retrieval.reciprocal_rank
-                    for result in results
-                )
-                / total_cases
+                sum(result.retrieval.reciprocal_rank for result in results) / total_cases
             ),
             average_citation_precision=(
-                sum(
-                    result.citations.precision
-                    for result in results
-                )
-                / total_cases
+                sum(result.citations.precision for result in results) / total_cases
             ),
             average_citation_recall=(
-                sum(
-                    result.citations.recall
-                    for result in results
-                )
-                / total_cases
+                sum(result.citations.recall for result in results) / total_cases
             ),
         )
 

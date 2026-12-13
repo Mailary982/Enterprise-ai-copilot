@@ -62,9 +62,7 @@ class ReportGeneratorTool(BaseTool):
             sections.append("| " + " | ".join(headers) + " |")
             sections.append("| " + " | ".join("---" for _ in headers) + " |")
             for row in sql_rows[:50]:
-                sections.append(
-                    "| " + " | ".join(str(row.get(h, "")) for h in headers) + " |"
-                )
+                sections.append("| " + " | ".join(str(row.get(h, "")) for h in headers) + " |")
             sections.append("")
 
         if citations:

@@ -9,6 +9,7 @@ from google.genai.errors import (
     ServerError,
 )
 
+from app.ai.llm.base import LLMProvider
 from app.config.settings import get_settings
 
 
@@ -17,10 +18,7 @@ class LLMServiceUnavailableError(Exception):
 
     def __init__(
         self,
-        message: str = (
-            "LLM service temporarily unavailable. "
-            "Please retry later."
-        ),
+        message: str = ("LLM service temporarily unavailable. Please retry later."),
     ) -> None:
         super().__init__(message)
 
@@ -35,16 +33,13 @@ class LLMConfigurationError(Exception):
         super().__init__(message)
 
 
-class GeminiLLM:
-
+class GeminiLLM(LLMProvider):
     def __init__(self) -> None:
 
         settings = get_settings()
 
         if not settings.gemini_api_key:
-            raise LLMConfigurationError(
-                "Gemini API key is not configured."
-            )
+            raise LLMConfigurationError("Gemini API key is not configured.")
 
         self.client = genai.Client(
             api_key=settings.gemini_api_key,
@@ -82,10 +77,7 @@ class GeminiLLM:
             "free_tier_requests",
         )
 
-        return any(
-            indicator in error_text
-            for indicator in quota_indicators
-        )
+        return any(indicator in error_text for indicator in quota_indicators)
 
     @staticmethod
     def _is_server_error(
@@ -98,10 +90,7 @@ class GeminiLLM:
             None,
         )
 
-        if (
-            isinstance(status_code, int)
-            and 500 <= status_code < 600
-        ):
+        if isinstance(status_code, int) and 500 <= status_code < 600:
             return True
 
         error_text = str(exc).lower()
@@ -123,7 +112,7 @@ class GeminiLLM:
         return types.GenerateContentConfig(
             max_output_tokens=256,
             thinking_config=types.ThinkingConfig(
-                thinking_level="minimal",
+                thinking_level=types.ThinkingLevel.MINIMAL,
             ),
             automatic_function_calling=(
                 types.AutomaticFunctionCallingConfig(
@@ -140,10 +129,8 @@ class GeminiLLM:
             None,
         )
 
-        if not text or not text.strip():
-            raise LLMServiceUnavailableError(
-                "Gemini returned an empty response."
-            )
+        if not isinstance(text, str) or not text.strip():
+            raise LLMServiceUnavailableError("Gemini returned an empty response.")
 
         return text.strip()
 
@@ -153,29 +140,23 @@ class GeminiLLM:
     ) -> str:
 
         try:
-            response = (
-                await self.client.aio.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                    config=self._generation_config(),
-                )
+            response = await self.client.aio.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=self._generation_config(),
             )
 
         except ClientError as exc:
             if self._is_quota_error(exc):
                 raise LLMServiceUnavailableError(
-                    "Gemini API quota has been exhausted. "
-                    "Please retry after the quota resets."
+                    "Gemini API quota has been exhausted. Please retry after the quota resets."
                 ) from exc
 
-            raise LLMConfigurationError(
-                f"Gemini API rejected the request: {exc}"
-            ) from exc
+            raise LLMConfigurationError(f"Gemini API rejected the request: {exc}") from exc
 
         except ServerError as exc:
             raise LLMServiceUnavailableError(
-                "Gemini service is temporarily unavailable. "
-                "Please retry later."
+                "Gemini service is temporarily unavailable. Please retry later."
             ) from exc
 
         except Exception as exc:
@@ -192,12 +173,10 @@ class GeminiLLM:
         """Stream generated text chunks from Gemini."""
 
         try:
-            response_stream = (
-                await self.client.aio.models.generate_content_stream(
-                    model=self.model,
-                    contents=prompt,
-                    config=self._generation_config(),
-                )
+            response_stream = await self.client.aio.models.generate_content_stream(
+                model=self.model,
+                contents=prompt,
+                config=self._generation_config(),
             )
 
             emitted_text = False
@@ -214,25 +193,19 @@ class GeminiLLM:
                     yield text
 
             if not emitted_text:
-                raise LLMServiceUnavailableError(
-                    "Gemini returned an empty response."
-                )
+                raise LLMServiceUnavailableError("Gemini returned an empty response.")
 
         except ClientError as exc:
             if self._is_quota_error(exc):
                 raise LLMServiceUnavailableError(
-                    "Gemini API quota has been exhausted. "
-                    "Please retry after the quota resets."
+                    "Gemini API quota has been exhausted. Please retry after the quota resets."
                 ) from exc
 
-            raise LLMConfigurationError(
-                f"Gemini API rejected the request: {exc}"
-            ) from exc
+            raise LLMConfigurationError(f"Gemini API rejected the request: {exc}") from exc
 
         except ServerError as exc:
             raise LLMServiceUnavailableError(
-                "Gemini service is temporarily unavailable. "
-                "Please retry later."
+                "Gemini service is temporarily unavailable. Please retry later."
             ) from exc
 
         except LLMServiceUnavailableError:

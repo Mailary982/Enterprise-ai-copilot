@@ -21,6 +21,7 @@ from app.ingestion.storage.base import (
     ObjectStorage,
 )
 from app.models.document import (
+    Document,
     DocumentStatus,
 )
 from app.models.document_chunk import (
@@ -32,7 +33,6 @@ from app.repositories.document_repository import (
 
 
 class IngestionService:
-
     def __init__(
         self,
         session: AsyncSession,
@@ -41,17 +41,11 @@ class IngestionService:
 
         self.session = session
 
-        self.repository = (
-            DocumentRepository(
-                session
-            )
-        )
+        self.repository = DocumentRepository(session)
 
         self.storage = storage
 
-        self.embedding_provider = (
-            GeminiEmbeddingProvider()
-        )
+        self.embedding_provider = GeminiEmbeddingProvider()
 
         self.chunker = TextChunker(
             chunk_size=1000,
@@ -61,29 +55,18 @@ class IngestionService:
     def _get_parser(
         self,
         content_type: str,
-    ):
-        if (
-            content_type
-            == "application/pdf"
-        ):
-
+    ) -> PDFParser | TextParser:
+        if content_type == "application/pdf":
             return PDFParser()
 
-        if (
-            content_type
-            == "text/plain"
-        ):
-
+        if content_type == "text/plain":
             return TextParser()
 
-        raise ValueError(
-            f"Unsupported content type: "
-            f"{content_type}"
-        )
+        raise ValueError(f"Unsupported content type: {content_type}")
 
     async def _build_chunks(
         self,
-        document,
+        document: Document,
         data: bytes,
     ) -> list[DocumentChunk]:
         """
@@ -94,56 +77,31 @@ class IngestionService:
         complete before the chunk replacement transaction.
         """
 
-        parser = self._get_parser(
-            document.content_type
-        )
+        parser = self._get_parser(document.content_type)
 
-        pages = await parser.parse(
-            data
-        )
+        pages = await parser.parse(data)
 
-        chunks: list[
-            DocumentChunk
-        ] = []
+        chunks: list[DocumentChunk] = []
 
         global_chunk_index = 0
 
         for page in pages:
-
-            normalized_text = (
-                normalize_text(
-                    page.text
-                )
-            )
+            normalized_text = normalize_text(page.text)
 
             if not normalized_text:
                 continue
 
-            page_chunks = (
-                self.chunker.chunk_page(
-                    text=normalized_text,
-                    page_number=(
-                        page.page_number
-                    ),
-                )
+            page_chunks = self.chunker.chunk_page(
+                text=normalized_text,
+                page_number=(page.page_number),
             )
 
             for chunk in page_chunks:
+                embedding = await self.embedding_provider.embed(chunk.text)
 
-                embedding = (
-                    await self.embedding_provider.embed(
-                        chunk.text
-                    )
-                )
+                expected_dimension = self.embedding_provider.dimension
 
-                expected_dimension = (
-                    self.embedding_provider.dimension
-                )
-
-                if len(embedding) != (
-                    expected_dimension
-                ):
-
+                if len(embedding) != (expected_dimension):
                     raise ValueError(
                         "Embedding dimension "
                         f"mismatch: expected "
@@ -154,36 +112,16 @@ class IngestionService:
                 chunks.append(
                     DocumentChunk(
                         id=uuid.uuid4(),
-
-                        document_id=(
-                            document.id
-                        ),
-
-                        tenant_id=(
-                            document.tenant_id
-                        ),
-
+                        document_id=(document.id),
+                        tenant_id=(document.tenant_id),
                         content=chunk.text,
-
                         chunk_metadata={
-                            "document_name": (
-                                document.name
-                            ),
-                            "page_number": (
-                                chunk.page_number
-                            ),
-                            "document_version": (
-                                document.version
-                            ),
-                            "source": (
-                                document.name
-                            ),
+                            "document_name": (document.name),
+                            "page_number": (chunk.page_number),
+                            "document_version": (document.version),
+                            "source": (document.name),
                         },
-
-                        chunk_index=(
-                            global_chunk_index
-                        ),
-
+                        chunk_index=(global_chunk_index),
                         embedding=embedding,
                     )
                 )
@@ -191,11 +129,7 @@ class IngestionService:
                 global_chunk_index += 1
 
         if not chunks:
-
-            raise ValueError(
-                "Document contains no "
-                "extractable text."
-            )
+            raise ValueError("Document contains no extractable text.")
 
         return chunks
 
@@ -205,28 +139,16 @@ class IngestionService:
         tenant_id: uuid.UUID,
     ) -> None:
 
-        document = (
-            await self.repository.get_by_id(
-                document_id=document_id,
-                tenant_id=tenant_id,
-            )
+        document = await self.repository.get_by_id(
+            document_id=document_id,
+            tenant_id=tenant_id,
         )
 
         if document is None:
+            raise ValueError("Document not found.")
 
-            raise ValueError(
-                "Document not found."
-            )
-
-        if (
-            document.status
-            == DocumentStatus.ARCHIVED
-        ):
-
-            raise ValueError(
-                "Archived documents cannot "
-                "be processed."
-            )
+        if document.status == DocumentStatus.ARCHIVED:
+            raise ValueError("Archived documents cannot be processed.")
 
         await self.repository.update_status(
             document=document,
@@ -235,16 +157,11 @@ class IngestionService:
         )
 
         try:
+            data = await self.storage.read(document.storage_uri)
 
-            data = await self.storage.read(
-                document.storage_uri
-            )
-
-            chunks = (
-                await self._build_chunks(
-                    document=document,
-                    data=data,
-                )
+            chunks = await self._build_chunks(
+                document=document,
+                data=data,
             )
 
             await self.repository.replace_chunks(
@@ -253,7 +170,6 @@ class IngestionService:
             )
 
         except Exception as exc:
-
             await self.repository.update_status(
                 document=document,
                 status=DocumentStatus.FAILED,
@@ -268,28 +184,16 @@ class IngestionService:
         tenant_id: uuid.UUID,
     ) -> None:
 
-        document = (
-            await self.repository.get_by_id(
-                document_id=document_id,
-                tenant_id=tenant_id,
-            )
+        document = await self.repository.get_by_id(
+            document_id=document_id,
+            tenant_id=tenant_id,
         )
 
         if document is None:
+            raise ValueError("Document not found.")
 
-            raise ValueError(
-                "Document not found."
-            )
-
-        if (
-            document.status
-            != DocumentStatus.FAILED
-        ):
-
-            raise ValueError(
-                "Only failed documents "
-                "can be retried."
-            )
+        if document.status != DocumentStatus.FAILED:
+            raise ValueError("Only failed documents can be retried.")
 
         await self.process(
             document_id=document_id,

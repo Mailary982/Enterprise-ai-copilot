@@ -14,9 +14,7 @@ def _get_secret_key() -> str:
     settings = get_settings()
 
     if not settings.jwt_secret_key:
-        raise JWTConfigurationError(
-            "JWT secret key is not configured."
-        )
+        raise JWTConfigurationError("JWT secret key is not configured.")
 
     return settings.jwt_secret_key
 
@@ -28,16 +26,9 @@ def create_access_token(
 
     settings = get_settings()
 
-    now = datetime.now(
-        UTC
-    )
+    now = datetime.now(UTC)
 
-    expires_at = (
-        now
-        + timedelta(
-            minutes=settings.jwt_access_token_expire_minutes
-        )
-    )
+    expires_at = now + timedelta(minutes=settings.jwt_access_token_expire_minutes)
 
     payload: dict[str, Any] = {
         "sub": user_id,
@@ -64,28 +55,18 @@ def decode_access_token(
         payload = jwt.decode(
             token,
             _get_secret_key(),
-            algorithms=[
-                settings.jwt_algorithm
-            ],
+            algorithms=[settings.jwt_algorithm],
         )
     except jwt.PyJWTError as exc:
-        raise JWTConfigurationError(
-            "Invalid or expired access token."
-        ) from exc
+        raise JWTConfigurationError("Invalid or expired access token.") from exc
 
     if payload.get("type") != "access":
-        raise JWTConfigurationError(
-            "Invalid access token."
-        )
+        raise JWTConfigurationError("Invalid access token.")
 
     if not payload.get("sub"):
-        raise JWTConfigurationError(
-            "Access token is missing user identity."
-        )
+        raise JWTConfigurationError("Access token is missing user identity.")
 
     if not payload.get("tenant_id"):
-        raise JWTConfigurationError(
-            "Access token is missing tenant identity."
-        )
+        raise JWTConfigurationError("Access token is missing tenant identity.")
 
     return payload

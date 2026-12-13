@@ -15,30 +15,17 @@ from app.models.document import (
     DocumentStatus,
 )
 
-TENANT_A = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_A = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
-TENANT_B = uuid.UUID(
-    "00000000-0000-0000-0000-000000000002"
-)
+TENANT_B = uuid.UUID("00000000-0000-0000-0000-000000000002")
 
-USER_A = uuid.UUID(
-    "00000000-0000-0000-0000-000000000011"
-)
+USER_A = uuid.UUID("00000000-0000-0000-0000-000000000011")
 
 
-HELLO_WORLD_CHECKSUM = (
-    "b94d27b9934d3e08"
-    "a52e52d7da7dabfac"
-    "484efe37a5380ee908"
-    "8f7ace2efcde9"
-)
+HELLO_WORLD_CHECKSUM = "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
 
 
-DUPLICATE_CONSTRAINT_NAME = (
-    "uq_documents_tenant_checksum"
-)
+DUPLICATE_CONSTRAINT_NAME = "uq_documents_tenant_checksum"
 
 
 class FakeAsyncSession:
@@ -81,9 +68,7 @@ def make_document(
     storage_uri: str = "data/uploads/storage/test.txt",
 ) -> Document:
 
-    now = datetime.now(
-        UTC
-    )
+    now = datetime.now(UTC)
 
     return Document(
         id=document_id or uuid.uuid4(),
@@ -94,9 +79,7 @@ def make_document(
         status=status,
         checksum=checksum,
         content_type="text/plain",
-        file_size=len(
-            b"hello world"
-        ),
+        file_size=len(b"hello world"),
         created_by=USER_A,
         created_at=now,
         updated_at=now,
@@ -113,16 +96,10 @@ def make_postgres_integrity_error(
 
     original_error = MagicMock()
 
-    original_error.constraint_name = (
-        constraint_name
-    )
+    original_error.constraint_name = constraint_name
 
     original_error.__str__ = MagicMock(
-        return_value=(
-            f'duplicate key value violates '
-            f'unique constraint '
-            f'"{constraint_name}"'
-        )
+        return_value=(f'duplicate key value violates unique constraint "{constraint_name}"')
     )
 
     return IntegrityError(
@@ -143,21 +120,16 @@ def client():
 
     app.dependency_overrides.clear()
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
     try:
-
         with TestClient(
             app,
             raise_server_exceptions=False,
         ) as test_client:
-
             yield test_client
 
     finally:
-
         app.dependency_overrides.clear()
 
 
@@ -165,18 +137,10 @@ def test_documents_require_authentication(
     client,
 ) -> None:
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        response = client.get("/documents")
 
-        response = client.get(
-            "/documents"
-        )
-
-        assert (
-            response.status_code
-            == 401
-        )
+        assert response.status_code == 401
 
         repository_class.assert_not_called()
 
@@ -185,100 +149,51 @@ def test_list_documents_uses_authenticated_tenant(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
+        repository.list_by_tenant = AsyncMock(return_value=[])
 
-        repository.list_by_tenant = AsyncMock(
-            return_value=[]
-        )
+        response = client.get("/documents")
 
-        response = client.get(
-            "/documents"
-        )
-
-        assert (
-            response.status_code
-            == 200
-        )
+        assert response.status_code == 200
 
         repository.list_by_tenant.assert_awaited_once()
 
-        call = (
-            repository.list_by_tenant.await_args
-        )
+        call = repository.list_by_tenant.await_args
 
-        assert (
-            call.kwargs["tenant_id"]
-            == TENANT_A
-        )
+        assert call.kwargs["tenant_id"] == TENANT_A
 
-        assert (
-            call.kwargs["offset"]
-            == 0
-        )
+        assert call.kwargs["offset"] == 0
 
-        assert (
-            call.kwargs["limit"]
-            == 20
-        )
+        assert call.kwargs["limit"] == 20
 
 
 def test_list_documents_cannot_use_client_tenant_id(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
-
-        repository.list_by_tenant = AsyncMock(
-            return_value=[]
-        )
+        repository.list_by_tenant = AsyncMock(return_value=[])
 
         response = client.get(
             "/documents",
-            params={
-                "tenant_id": str(
-                    TENANT_B
-                )
-            },
+            params={"tenant_id": str(TENANT_B)},
         )
 
-        assert (
-            response.status_code
-            == 200
-        )
+        assert response.status_code == 200
 
-        call = (
-            repository.list_by_tenant.await_args
-        )
+        call = repository.list_by_tenant.await_args
 
-        assert (
-            call.kwargs["tenant_id"]
-            == TENANT_A
-        )
+        assert call.kwargs["tenant_id"] == TENANT_A
 
-        assert (
-            call.kwargs["tenant_id"]
-            != TENANT_B
-        )
+        assert call.kwargs["tenant_id"] != TENANT_B
 
 
 def test_get_document_uses_authenticated_tenant(
@@ -287,46 +202,24 @@ def test_get_document_uses_authenticated_tenant(
 
     document_id = uuid.uuid4()
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
+        repository.get_by_id = AsyncMock(return_value=None)
 
-        repository.get_by_id = AsyncMock(
-            return_value=None
-        )
+        response = client.get(f"/documents/{document_id}")
 
-        response = client.get(
-            f"/documents/{document_id}"
-        )
-
-        assert (
-            response.status_code
-            == 404
-        )
+        assert response.status_code == 404
 
         repository.get_by_id.assert_awaited_once()
 
-        call = (
-            repository.get_by_id.await_args
-        )
+        call = repository.get_by_id.await_args
 
-        assert (
-            call.kwargs["document_id"]
-            == document_id
-        )
+        assert call.kwargs["document_id"] == document_id
 
-        assert (
-            call.kwargs["tenant_id"]
-            == TENANT_A
-        )
+        assert call.kwargs["tenant_id"] == TENANT_A
 
 
 def test_get_document_does_not_use_other_tenant(
@@ -335,77 +228,41 @@ def test_get_document_does_not_use_other_tenant(
 
     document_id = uuid.uuid4()
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
-
-        repository.get_by_id = AsyncMock(
-            return_value=None
-        )
+        repository.get_by_id = AsyncMock(return_value=None)
 
         response = client.get(
             f"/documents/{document_id}",
-            params={
-                "tenant_id": str(
-                    TENANT_B
-                )
-            },
+            params={"tenant_id": str(TENANT_B)},
         )
 
-        assert (
-            response.status_code
-            == 404
-        )
+        assert response.status_code == 404
 
-        call = (
-            repository.get_by_id.await_args
-        )
+        call = repository.get_by_id.await_args
 
-        assert (
-            call.kwargs["tenant_id"]
-            == TENANT_A
-        )
+        assert call.kwargs["tenant_id"] == TENANT_A
 
-        assert (
-            call.kwargs["tenant_id"]
-            != TENANT_B
-        )
+        assert call.kwargs["tenant_id"] != TENANT_B
 
 
 def test_duplicate_document_returns_409(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
     existing_document = make_document()
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
+        repository.get_by_checksum = AsyncMock(return_value=existing_document)
 
-        repository.get_by_checksum = AsyncMock(
-            return_value=existing_document
-        )
-
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
-
+        with patch("app.api.routes.documents.storage") as mock_storage:
             response = client.post(
                 "/documents",
                 files={
@@ -417,34 +274,17 @@ def test_duplicate_document_returns_409(
                 },
             )
 
-            assert (
-                response.status_code
-                == 409
-            )
+            assert response.status_code == 409
 
-            assert (
-                response.json()["detail"]
-                == (
-                    "A document with the same "
-                    "content already exists."
-                )
-            )
+            assert response.json()["detail"] == ("A document with the same content already exists.")
 
             repository.get_by_checksum.assert_awaited_once()
 
-            call = (
-                repository.get_by_checksum.await_args
-            )
+            call = repository.get_by_checksum.await_args
 
-            assert (
-                call.kwargs["tenant_id"]
-                == TENANT_A
-            )
+            assert call.kwargs["tenant_id"] == TENANT_A
 
-            assert (
-                call.kwargs["checksum"]
-                == HELLO_WORLD_CHECKSUM
-            )
+            assert call.kwargs["checksum"] == HELLO_WORLD_CHECKSUM
 
             mock_storage.save.assert_not_called()
 
@@ -455,38 +295,19 @@ def test_new_document_is_saved(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
-
-        repository.get_by_checksum = AsyncMock(
-            return_value=None
-        )
+        repository.get_by_checksum = AsyncMock(return_value=None)
 
         document = make_document()
 
-        repository.create = AsyncMock(
-            return_value=document
-        )
+        repository.create = AsyncMock(return_value=document)
 
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
-
-            mock_storage.save = AsyncMock(
-                return_value=(
-                    "data/uploads/"
-                    "storage/test.txt"
-                )
-            )
+        with patch("app.api.routes.documents.storage") as mock_storage:
+            mock_storage.save = AsyncMock(return_value=("data/uploads/storage/test.txt"))
 
             response = client.post(
                 "/documents",
@@ -499,59 +320,27 @@ def test_new_document_is_saved(
                 },
             )
 
-            assert (
-                response.status_code
-                == 201
-            )
+            assert response.status_code == 201
 
             body = response.json()
 
-            assert (
-                body["id"]
-                == str(document.id)
-            )
+            assert body["id"] == str(document.id)
 
-            assert (
-                body["tenant_id"]
-                == str(TENANT_A)
-            )
+            assert body["tenant_id"] == str(TENANT_A)
 
-            assert (
-                body["name"]
-                == "test.txt"
-            )
+            assert body["name"] == "test.txt"
 
-            assert (
-                body["status"]
-                == "uploaded"
-            )
+            assert body["status"] == "uploaded"
 
-            assert (
-                body["content_type"]
-                == "text/plain"
-            )
+            assert body["content_type"] == "text/plain"
 
             repository.get_by_checksum.assert_awaited_once()
 
-            checksum_call = (
-                repository
-                .get_by_checksum
-                .await_args
-            )
+            checksum_call = repository.get_by_checksum.await_args
 
-            assert (
-                checksum_call.kwargs[
-                    "tenant_id"
-                ]
-                == TENANT_A
-            )
+            assert checksum_call.kwargs["tenant_id"] == TENANT_A
 
-            assert (
-                checksum_call.kwargs[
-                    "checksum"
-                ]
-                == HELLO_WORLD_CHECKSUM
-            )
+            assert checksum_call.kwargs["checksum"] == HELLO_WORLD_CHECKSUM
 
             mock_storage.save.assert_awaited_once()
 
@@ -562,38 +351,19 @@ def test_database_duplicate_is_converted_to_409_and_storage_is_cleaned(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
-
-        repository.get_by_checksum = AsyncMock(
-            return_value=None
-        )
+        repository.get_by_checksum = AsyncMock(return_value=None)
 
         repository.create = AsyncMock(
-            side_effect=make_postgres_integrity_error(
-                DUPLICATE_CONSTRAINT_NAME
-            )
+            side_effect=make_postgres_integrity_error(DUPLICATE_CONSTRAINT_NAME)
         )
 
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
-
-            mock_storage.save = AsyncMock(
-                return_value=(
-                    "data/uploads/"
-                    "storage/test.txt"
-                )
-            )
+        with patch("app.api.routes.documents.storage") as mock_storage:
+            mock_storage.save = AsyncMock(return_value=("data/uploads/storage/test.txt"))
 
             mock_storage.delete = AsyncMock()
 
@@ -608,18 +378,9 @@ def test_database_duplicate_is_converted_to_409_and_storage_is_cleaned(
                 },
             )
 
-            assert (
-                response.status_code
-                == 409
-            )
+            assert response.status_code == 409
 
-            assert (
-                response.json()["detail"]
-                == (
-                    "A document with the same "
-                    "content already exists."
-                )
-            )
+            assert response.json()["detail"] == ("A document with the same content already exists.")
 
             mock_storage.save.assert_awaited_once()
 
@@ -630,42 +391,21 @@ def test_unrelated_integrity_error_is_not_converted_to_409(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    unrelated_constraint = (
-        "some_other_constraint"
-    )
+    unrelated_constraint = "some_other_constraint"
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
-
-        repository.get_by_checksum = AsyncMock(
-            return_value=None
-        )
+        repository.get_by_checksum = AsyncMock(return_value=None)
 
         repository.create = AsyncMock(
-            side_effect=make_postgres_integrity_error(
-                unrelated_constraint
-            )
+            side_effect=make_postgres_integrity_error(unrelated_constraint)
         )
 
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
-
-            mock_storage.save = AsyncMock(
-                return_value=(
-                    "data/uploads/"
-                    "storage/test.txt"
-                )
-            )
+        with patch("app.api.routes.documents.storage") as mock_storage:
+            mock_storage.save = AsyncMock(return_value=("data/uploads/storage/test.txt"))
 
             mock_storage.delete = AsyncMock()
 
@@ -680,10 +420,7 @@ def test_unrelated_integrity_error_is_not_converted_to_409(
                 },
             )
 
-            assert (
-                response.status_code
-                == 500
-            )
+            assert response.status_code == 500
 
             mock_storage.save.assert_awaited_once()
 
@@ -694,40 +431,19 @@ def test_duplicate_check_is_tenant_specific(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
+        repository = repository_class.return_value
 
-        repository = (
-            repository_class.return_value
-        )
+        repository.get_by_checksum = AsyncMock(return_value=None)
 
-        repository.get_by_checksum = AsyncMock(
-            return_value=None
-        )
+        document = make_document(tenant_id=TENANT_A)
 
-        document = make_document(
-            tenant_id=TENANT_A
-        )
+        repository.create = AsyncMock(return_value=document)
 
-        repository.create = AsyncMock(
-            return_value=document
-        )
-
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
-
-            mock_storage.save = AsyncMock(
-                return_value=(
-                    "data/uploads/"
-                    "tenant-a/test.txt"
-                )
-            )
+        with patch("app.api.routes.documents.storage") as mock_storage:
+            mock_storage.save = AsyncMock(return_value=("data/uploads/tenant-a/test.txt"))
 
             response = client.post(
                 "/documents",
@@ -740,26 +456,13 @@ def test_duplicate_check_is_tenant_specific(
                 },
             )
 
-            assert (
-                response.status_code
-                == 201
-            )
+            assert response.status_code == 201
 
-            call = (
-                repository
-                .get_by_checksum
-                .await_args
-            )
+            call = repository.get_by_checksum.await_args
 
-            assert (
-                call.kwargs["tenant_id"]
-                == TENANT_A
-            )
+            assert call.kwargs["tenant_id"] == TENANT_A
 
-            assert (
-                call.kwargs["tenant_id"]
-                != TENANT_B
-            )
+            assert call.kwargs["tenant_id"] != TENANT_B
 
 
 def test_delete_document_uses_authenticated_tenant_and_removes_storage(
@@ -767,35 +470,23 @@ def test_delete_document_uses_authenticated_tenant_and_removes_storage(
 ) -> None:
     document_id = uuid.uuid4()
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
     document = make_document(
         document_id=document_id,
         tenant_id=TENANT_A,
     )
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
         repository = repository_class.return_value
 
-        repository.get_by_id = AsyncMock(
-            return_value=document
-        )
-        repository.delete_document = AsyncMock(
-            return_value=document
-        )
+        repository.get_by_id = AsyncMock(return_value=document)
+        repository.delete_document = AsyncMock(return_value=document)
 
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
+        with patch("app.api.routes.documents.storage") as mock_storage:
             mock_storage.delete = AsyncMock()
 
-            response = client.delete(
-                f"/documents/{document_id}"
-            )
+            response = client.delete(f"/documents/{document_id}")
 
             assert response.status_code == 204
             assert response.content == b""
@@ -810,9 +501,7 @@ def test_delete_document_uses_authenticated_tenant_and_removes_storage(
                 tenant_id=TENANT_A,
             )
 
-            mock_storage.delete.assert_awaited_once_with(
-                document.storage_uri
-            )
+            mock_storage.delete.assert_awaited_once_with(document.storage_uri)
 
 
 def test_delete_document_cannot_delete_other_tenant_document(
@@ -820,26 +509,16 @@ def test_delete_document_cannot_delete_other_tenant_document(
 ) -> None:
     document_id = uuid.uuid4()
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
-    with patch(
-        "app.api.routes.documents.DocumentRepository"
-    ) as repository_class:
+    with patch("app.api.routes.documents.DocumentRepository") as repository_class:
         repository = repository_class.return_value
-        repository.get_by_id = AsyncMock(
-            return_value=None
-        )
+        repository.get_by_id = AsyncMock(return_value=None)
 
-        with patch(
-            "app.api.routes.documents.storage"
-        ) as mock_storage:
+        with patch("app.api.routes.documents.storage") as mock_storage:
             response = client.delete(
                 f"/documents/{document_id}",
-                params={
-                    "tenant_id": str(TENANT_B)
-                },
+                params={"tenant_id": str(TENANT_B)},
             )
 
             assert response.status_code == 404
@@ -857,9 +536,7 @@ def test_unsupported_extension_returns_400(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
     response = client.post(
         "/documents",
@@ -872,24 +549,16 @@ def test_unsupported_extension_returns_400(
         },
     )
 
-    assert (
-        response.status_code
-        == 400
-    )
+    assert response.status_code == 400
 
-    assert (
-        "Unsupported file extension"
-        in response.json()["detail"]
-    )
+    assert "Unsupported file extension" in response.json()["detail"]
 
 
 def test_empty_file_returns_400(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
     response = client.post(
         "/documents",
@@ -902,24 +571,16 @@ def test_empty_file_returns_400(
         },
     )
 
-    assert (
-        response.status_code
-        == 400
-    )
+    assert response.status_code == 400
 
-    assert (
-        response.json()["detail"]
-        == "Uploaded file is empty."
-    )
+    assert response.json()["detail"] == "Uploaded file is empty."
 
 
 def test_invalid_pdf_returns_400(
     client,
 ) -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = make_user
+    app.dependency_overrides[get_current_user] = make_user
 
     response = client.post(
         "/documents",
@@ -932,12 +593,6 @@ def test_invalid_pdf_returns_400(
         },
     )
 
-    assert (
-        response.status_code
-        == 400
-    )
+    assert response.status_code == 400
 
-    assert (
-        response.json()["detail"]
-        == "Uploaded file is not a valid PDF."
-    )
+    assert response.json()["detail"] == "Uploaded file is not a valid PDF."

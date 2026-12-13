@@ -12,7 +12,6 @@ def test_chunker_rejects_non_positive_chunk_size():
         ValueError,
         match="chunk_size must be positive",
     ):
-
         TextChunker(
             chunk_size=0,
             overlap=0,
@@ -25,7 +24,6 @@ def test_chunker_rejects_negative_overlap():
         ValueError,
         match="overlap cannot be negative",
     ):
-
         TextChunker(
             chunk_size=100,
             overlap=-1,
@@ -38,7 +36,6 @@ def test_chunker_rejects_overlap_equal_to_chunk_size():
         ValueError,
         match="overlap must be smaller than chunk_size",
     ):
-
         TextChunker(
             chunk_size=100,
             overlap=100,
@@ -51,7 +48,6 @@ def test_chunker_rejects_overlap_greater_than_chunk_size():
         ValueError,
         match="overlap must be smaller than chunk_size",
     ):
-
         TextChunker(
             chunk_size=100,
             overlap=150,
@@ -160,10 +156,7 @@ def test_chunk_indexes_are_sequential():
         page_number=1,
     )
 
-    assert [
-        chunk.chunk_index
-        for chunk in chunks
-    ] == [0, 1, 2]
+    assert [chunk.chunk_index for chunk in chunks] == [0, 1, 2]
 
 
 def test_page_number_is_preserved():
@@ -178,10 +171,7 @@ def test_page_number_is_preserved():
         page_number=7,
     )
 
-    assert all(
-        chunk.page_number == 7
-        for chunk in chunks
-    )
+    assert all(chunk.page_number == 7 for chunk in chunks)
 
 
 def test_chunk_overlap_is_applied():
@@ -237,20 +227,14 @@ def test_chunking_long_text_preserves_all_content_without_overlap():
 
     assert len(chunks) == 3
 
-    reconstructed = "".join(
-        chunk.text
-        for chunk in chunks
-    )
+    reconstructed = "".join(chunk.text for chunk in chunks)
 
     assert reconstructed == text
 
 
 def test_chunking_is_deterministic():
 
-    text = (
-        "This is a deterministic "
-        "chunking test."
-    )
+    text = "This is a deterministic chunking test."
 
     chunker = TextChunker(
         chunk_size=10,

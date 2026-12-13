@@ -5,7 +5,6 @@ from app.models.document_chunk import DocumentChunk
 
 @dataclass(frozen=True)
 class RetrievalResult:
-
     chunk: DocumentChunk
 
     document_name: str

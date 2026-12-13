@@ -24,13 +24,11 @@ logger = logging.getLogger(__name__)
 
 
 INSUFFICIENT_EVIDENCE_RESPONSE = (
-    "I couldn't find sufficient evidence in "
-    "the available documents to answer this question."
+    "I couldn't find sufficient evidence in the available documents to answer this question."
 )
 
 
 class RAGService:
-
     def __init__(
         self,
         session: AsyncSession,
@@ -42,29 +40,21 @@ class RAGService:
         # AI providers
         # -------------------------------------------------
 
-        self.embedding_provider = (
-            GeminiEmbeddingProvider()
-        )
+        self.embedding_provider = GeminiEmbeddingProvider()
 
         self.llm = GeminiLLM()
 
         self.reranker = GeminiReranker()
 
-        self.query_decomposer = QueryDecomposer(
-            self.llm
-        )
+        self.query_decomposer = QueryDecomposer(self.llm)
 
         # -------------------------------------------------
         # Retrieval
         # -------------------------------------------------
 
-        vector_search = VectorSearch(
-            session=session
-        )
+        vector_search = VectorSearch(session=session)
 
-        lexical_search = LexicalSearch(
-            session=session
-        )
+        lexical_search = LexicalSearch(session=session)
 
         self.hybrid_search = HybridSearch(
             vector_search=vector_search,
@@ -75,13 +65,9 @@ class RAGService:
         # Retrieval configuration
         # -------------------------------------------------
 
-        self.max_context_chunks = (
-            settings.rag_max_context_chunks
-        )
+        self.max_context_chunks = settings.rag_max_context_chunks
 
-        self.rerank_top_k = (
-            settings.rag_rerank_top_k
-        )
+        self.rerank_top_k = settings.rag_rerank_top_k
 
     @staticmethod
     def _deduplicate_evidence(
@@ -93,18 +79,9 @@ class RAGService:
         seen: set[tuple[str, str]] = set()
 
         for item in evidence:
+            normalized_document_name = item.document_name.strip().lower()
 
-            normalized_document_name = (
-                item.document_name
-                .strip()
-                .lower()
-            )
-
-            normalized_content = (
-                " ".join(
-                    item.content.split()
-                )
-            )
+            normalized_content = " ".join(item.content.split())
 
             key = (
                 normalized_document_name,
@@ -160,14 +137,9 @@ class RAGService:
 
         decomposition_start = time.perf_counter()
 
-        queries = await self.query_decomposer.decompose(
-            retrieval_question
-        )
+        queries = await self.query_decomposer.decompose(retrieval_question)
 
-        metrics["decomposition_ms"] = (
-            time.perf_counter()
-            - decomposition_start
-        ) * 1000
+        metrics["decomposition_ms"] = (time.perf_counter() - decomposition_start) * 1000
 
         if not queries:
             return [], metrics
@@ -182,10 +154,7 @@ class RAGService:
         retrieval_ms = 0.0
 
         for decomposed_query in queries:
-
-            retrieval_query = (
-                decomposed_query.query.strip()
-            )
+            retrieval_query = decomposed_query.query.strip()
 
             if not retrieval_query:
                 continue
@@ -196,16 +165,9 @@ class RAGService:
 
             embedding_start = time.perf_counter()
 
-            query_embedding = (
-                await self.embedding_provider.embed(
-                    retrieval_query
-                )
-            )
+            query_embedding = await self.embedding_provider.embed(retrieval_query)
 
-            embedding_ms += (
-                time.perf_counter()
-                - embedding_start
-            ) * 1000
+            embedding_ms += (time.perf_counter() - embedding_start) * 1000
 
             # -------------------------------------------------
             # 2b. Hybrid retrieval
@@ -219,10 +181,7 @@ class RAGService:
                 tenant_id=tenant_id,
             )
 
-            retrieval_ms += (
-                time.perf_counter()
-                - retrieval_start
-            ) * 1000
+            retrieval_ms += (time.perf_counter() - retrieval_start) * 1000
 
             all_results.extend(results)
 
@@ -239,7 +198,6 @@ class RAGService:
         evidence: list[RetrievedEvidence] = []
 
         for item in all_results:
-
             chunk = item.chunk
 
             page_number = None
@@ -249,11 +207,7 @@ class RAGService:
                 "chunk_metadata",
                 None,
             ):
-                page_number = (
-                    chunk.chunk_metadata.get(
-                        "page_number"
-                    )
-                )
+                page_number = chunk.chunk_metadata.get("page_number")
 
             evidence.append(
                 RetrievedEvidence(
@@ -273,9 +227,7 @@ class RAGService:
         # 4. Deduplicate evidence from all queries
         # =================================================
 
-        evidence = self._deduplicate_evidence(
-            evidence
-        )
+        evidence = self._deduplicate_evidence(evidence)
 
         # =================================================
         # 5. RRF ordering before reranking
@@ -303,9 +255,7 @@ class RAGService:
         if reranker_candidate_k <= 0:
             return [], metrics
 
-        reranker_candidates = evidence[
-            :reranker_candidate_k
-        ]
+        reranker_candidates = evidence[:reranker_candidate_k]
 
         # =================================================
         # 6. Gemini semantic reranking
@@ -313,37 +263,26 @@ class RAGService:
 
         rerank_start = time.perf_counter()
 
-        reranked_evidence = (
-            await self.reranker.rerank(
-                query=retrieval_question,
-                evidence=reranker_candidates,
-                top_k=self.rerank_top_k,
-            )
+        reranked_evidence = await self.reranker.rerank(
+            query=retrieval_question,
+            evidence=reranker_candidates,
+            top_k=self.rerank_top_k,
         )
 
-        metrics["rerank_ms"] = (
-            time.perf_counter()
-            - rerank_start
-        ) * 1000
+        metrics["rerank_ms"] = (time.perf_counter() - rerank_start) * 1000
 
         # -------------------------------------------------
         # Safe fallback if reranker returns nothing
         # -------------------------------------------------
 
         if not reranked_evidence:
-            reranked_evidence = (
-                reranker_candidates[
-                    : self.rerank_top_k
-                ]
-            )
+            reranked_evidence = reranker_candidates[: self.rerank_top_k]
 
         # =================================================
         # 7. Final context size
         # =================================================
 
-        evidence = reranked_evidence[
-            : self.max_context_chunks
-        ]
+        evidence = reranked_evidence[: self.max_context_chunks]
 
         return evidence, metrics
 
@@ -373,7 +312,6 @@ class RAGService:
         )
 
         if not evidence:
-
             logger.info(
                 "rag_completed",
                 extra={
@@ -421,14 +359,9 @@ class RAGService:
 
         context_start = time.perf_counter()
 
-        context = ContextBuilder.build(
-            evidence
-        )
+        context = ContextBuilder.build(evidence)
 
-        metrics["context_ms"] = (
-            time.perf_counter()
-            - context_start
-        ) * 1000
+        metrics["context_ms"] = (time.perf_counter() - context_start) * 1000
 
         # =================================================
         # Prompt
@@ -441,10 +374,7 @@ class RAGService:
             context=context,
         )
 
-        metrics["prompt_ms"] = (
-            time.perf_counter()
-            - prompt_start
-        ) * 1000
+        metrics["prompt_ms"] = (time.perf_counter() - prompt_start) * 1000
 
         # =================================================
         # Generation
@@ -452,14 +382,9 @@ class RAGService:
 
         llm_start = time.perf_counter()
 
-        answer = await self.llm.generate(
-            prompt
-        )
+        answer = await self.llm.generate(prompt)
 
-        metrics["llm_ms"] = (
-            time.perf_counter()
-            - llm_start
-        ) * 1000
+        metrics["llm_ms"] = (time.perf_counter() - llm_start) * 1000
 
         answer = answer.strip()
 
@@ -475,34 +400,20 @@ class RAGService:
 
         grounding_start = time.perf_counter()
 
-        evidence_ids = (
-            GroundingValidator.extract_evidence_ids(
-                answer
-            )
-        )
+        evidence_ids = GroundingValidator.extract_evidence_ids(answer)
 
-        if (
-            GroundingValidator.is_insufficient_evidence(
-                answer
-            )
-            and not evidence_ids
-        ):
+        if GroundingValidator.is_insufficient_evidence(answer) and not evidence_ids:
             return (
                 INSUFFICIENT_EVIDENCE_RESPONSE,
                 [],
             )
 
-        selected_evidence = (
-            GroundingValidator.validate(
-                answer=answer,
-                evidence=evidence,
-            )
+        selected_evidence = GroundingValidator.validate(
+            answer=answer,
+            evidence=evidence,
         )
 
-        metrics["grounding_ms"] = (
-            time.perf_counter()
-            - grounding_start
-        ) * 1000
+        metrics["grounding_ms"] = (time.perf_counter() - grounding_start) * 1000
 
         if not selected_evidence:
             return (
@@ -514,43 +425,25 @@ class RAGService:
         # Final citation deduplication
         # -------------------------------------------------
 
-        selected_evidence = (
-            self._deduplicate_evidence(
-                selected_evidence
-            )
-        )
+        selected_evidence = self._deduplicate_evidence(selected_evidence)
 
-        citations = self._build_citations(
-            selected_evidence
-        )
+        citations = self._build_citations(selected_evidence)
 
         # =================================================
         # Final metrics
         # =================================================
 
-        metrics["total_ms"] = (
-            time.perf_counter()
-            - total_start
-        ) * 1000
+        metrics["total_ms"] = (time.perf_counter() - total_start) * 1000
 
         logger.info(
             "rag_completed",
             extra={
                 "event": "rag_completed",
                 "stage": "success",
-                **{
-                    key: round(value, 2)
-                    for key, value in metrics.items()
-                },
-                "result_count": len(
-                    selected_evidence
-                ),
-                "evidence_count": len(
-                    evidence
-                ),
-                "citation_count": len(
-                    citations
-                ),
+                **{key: round(value, 2) for key, value in metrics.items()},
+                "result_count": len(selected_evidence),
+                "evidence_count": len(evidence),
+                "citation_count": len(citations),
             },
         )
 
@@ -583,7 +476,6 @@ class RAGService:
         )
 
         if not evidence:
-
             yield {
                 "type": "citations",
                 "citations": [],
@@ -627,11 +519,7 @@ class RAGService:
                         2,
                     ),
                     "total_ms": round(
-                        (
-                            time.perf_counter()
-                            - total_start
-                        )
-                        * 1000,
+                        (time.perf_counter() - total_start) * 1000,
                         2,
                     ),
                 },
@@ -645,14 +533,9 @@ class RAGService:
 
         context_start = time.perf_counter()
 
-        context = ContextBuilder.build(
-            evidence
-        )
+        context = ContextBuilder.build(evidence)
 
-        metrics["context_ms"] = (
-            time.perf_counter()
-            - context_start
-        ) * 1000
+        metrics["context_ms"] = (time.perf_counter() - context_start) * 1000
 
         # =================================================
         # Prompt
@@ -665,10 +548,7 @@ class RAGService:
             context=context,
         )
 
-        metrics["prompt_ms"] = (
-            time.perf_counter()
-            - prompt_start
-        ) * 1000
+        metrics["prompt_ms"] = (time.perf_counter() - prompt_start) * 1000
 
         # =================================================
         # Streaming generation
@@ -678,10 +558,7 @@ class RAGService:
 
         full_answer = ""
 
-        async for chunk in self.llm.generate_stream(
-            prompt
-        ):
-
+        async for chunk in self.llm.generate_stream(prompt):
             full_answer += chunk
 
             yield {
@@ -689,15 +566,11 @@ class RAGService:
                 "text": chunk,
             }
 
-        metrics["llm_ms"] = (
-            time.perf_counter()
-            - llm_start
-        ) * 1000
+        metrics["llm_ms"] = (time.perf_counter() - llm_start) * 1000
 
         full_answer = full_answer.strip()
 
         if not full_answer:
-
             yield {
                 "type": "error",
                 "message": INSUFFICIENT_EVIDENCE_RESPONSE,
@@ -711,23 +584,10 @@ class RAGService:
 
         grounding_start = time.perf_counter()
 
-        evidence_ids = (
-            GroundingValidator.extract_evidence_ids(
-                full_answer
-            )
-        )
+        evidence_ids = GroundingValidator.extract_evidence_ids(full_answer)
 
-        if (
-            GroundingValidator.is_insufficient_evidence(
-                full_answer
-            )
-            and not evidence_ids
-        ):
-
-            metrics["grounding_ms"] = (
-                time.perf_counter()
-                - grounding_start
-            ) * 1000
+        if GroundingValidator.is_insufficient_evidence(full_answer) and not evidence_ids:
+            metrics["grounding_ms"] = (time.perf_counter() - grounding_start) * 1000
 
             yield {
                 "type": "citations",
@@ -740,20 +600,14 @@ class RAGService:
 
             return
 
-        selected_evidence = (
-            GroundingValidator.validate(
-                answer=full_answer,
-                evidence=evidence,
-            )
+        selected_evidence = GroundingValidator.validate(
+            answer=full_answer,
+            evidence=evidence,
         )
 
-        metrics["grounding_ms"] = (
-            time.perf_counter()
-            - grounding_start
-        ) * 1000
+        metrics["grounding_ms"] = (time.perf_counter() - grounding_start) * 1000
 
         if not selected_evidence:
-
             yield {
                 "type": "error",
                 "message": INSUFFICIENT_EVIDENCE_RESPONSE,
@@ -765,40 +619,24 @@ class RAGService:
         # Final citation deduplication
         # -------------------------------------------------
 
-        selected_evidence = (
-            self._deduplicate_evidence(
-                selected_evidence
-            )
-        )
+        selected_evidence = self._deduplicate_evidence(selected_evidence)
 
-        citations = self._build_citations(
-            selected_evidence
-        )
+        citations = self._build_citations(selected_evidence)
 
         # =================================================
         # Final metrics
         # =================================================
 
-        metrics["total_ms"] = (
-            time.perf_counter()
-            - total_start
-        ) * 1000
+        metrics["total_ms"] = (time.perf_counter() - total_start) * 1000
 
         logger.info(
             "rag_stream_completed",
             extra={
                 "event": "rag_stream_completed",
                 "stage": "success",
-                **{
-                    key: round(value, 2)
-                    for key, value in metrics.items()
-                },
-                "evidence_count": len(
-                    evidence
-                ),
-                "citation_count": len(
-                    citations
-                ),
+                **{key: round(value, 2) for key, value in metrics.items()},
+                "evidence_count": len(evidence),
+                "citation_count": len(citations),
             },
         )
 
@@ -810,30 +648,14 @@ class RAGService:
             "type": "citations",
             "citations": [
                 {
-                    "document_id": str(
-                        citation.document_id
-                    ),
-                    "document_name": (
-                        citation.document_name
-                    ),
-                    "chunk_id": str(
-                        citation.chunk_id
-                    ),
-                    "page_number": (
-                        citation.page_number
-                    ),
-                    "vector_distance": (
-                        citation.vector_distance
-                    ),
-                    "lexical_score": (
-                        citation.lexical_score
-                    ),
-                    "rrf_score": (
-                        citation.rrf_score
-                    ),
-                    "rerank_score": (
-                        citation.rerank_score
-                    ),
+                    "document_id": str(citation.document_id),
+                    "document_name": (citation.document_name),
+                    "chunk_id": str(citation.chunk_id),
+                    "page_number": (citation.page_number),
+                    "vector_distance": (citation.vector_distance),
+                    "lexical_score": (citation.lexical_score),
+                    "rrf_score": (citation.rrf_score),
+                    "rerank_score": (citation.rerank_score),
                 }
                 for citation in citations
             ],

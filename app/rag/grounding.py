@@ -4,7 +4,6 @@ from app.rag.schemas import RetrievedEvidence
 
 
 class GroundingValidator:
-
     # Matches individual references anywhere in the answer:
     #
     # [Evidence 1]
@@ -48,20 +47,15 @@ class GroundingValidator:
         their original order.
         """
 
-        matches = cls.EVIDENCE_PATTERN.findall(
-            answer
-        )
+        matches = cls.EVIDENCE_PATTERN.findall(answer)
 
         evidence_ids: list[int] = []
 
         for match in matches:
-
             evidence_id = int(match)
 
             if evidence_id not in evidence_ids:
-                evidence_ids.append(
-                    evidence_id
-                )
+                evidence_ids.append(evidence_id)
 
         return evidence_ids
 
@@ -79,24 +73,13 @@ class GroundingValidator:
         when only fewer than 99 evidence items exist.
         """
 
-        evidence_ids = (
-            cls.extract_evidence_ids(
-                answer
-            )
-        )
+        evidence_ids = cls.extract_evidence_ids(answer)
 
         selected: list[RetrievedEvidence] = []
 
         for evidence_id in evidence_ids:
-
-            if (
-                1
-                <= evidence_id
-                <= len(evidence)
-            ):
-                selected.append(
-                    evidence[evidence_id - 1]
-                )
+            if 1 <= evidence_id <= len(evidence):
+                selected.append(evidence[evidence_id - 1])
 
         return selected
 
@@ -110,16 +93,9 @@ class GroundingValidator:
         the available evidence is insufficient.
         """
 
-        normalized = (
-            answer.strip().lower()
-        )
+        normalized = answer.strip().lower()
 
-        return any(
-            phrase in normalized
-            for phrase in (
-                cls.INSUFFICIENT_EVIDENCE_PHRASES
-            )
-        )
+        return any(phrase in normalized for phrase in (cls.INSUFFICIENT_EVIDENCE_PHRASES))
 
     @classmethod
     def is_grounded(
@@ -135,9 +111,7 @@ class GroundingValidator:
            reference.
         """
 
-        if cls.is_insufficient_evidence(
-            answer
-        ):
+        if cls.is_insufficient_evidence(answer):
             return True
 
         selected = cls.validate(

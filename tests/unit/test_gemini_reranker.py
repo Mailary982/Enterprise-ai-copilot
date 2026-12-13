@@ -34,9 +34,7 @@ def make_evidence(
 
 def make_reranker() -> GeminiReranker:
 
-    reranker = object.__new__(
-        GeminiReranker
-    )
+    reranker = object.__new__(GeminiReranker)
 
     reranker.model = "test-model"
 
@@ -71,10 +69,7 @@ def test_rerank_item_accepts_valid_score():
 
 def test_rerank_item_rejects_score_above_one():
 
-    with pytest.raises(
-        ValueError
-    ):
-
+    with pytest.raises(ValueError):
         RerankItem(
             evidence_id=1,
             score=1.1,
@@ -83,10 +78,7 @@ def test_rerank_item_rejects_score_above_one():
 
 def test_rerank_item_rejects_negative_score():
 
-    with pytest.raises(
-        ValueError
-    ):
-
+    with pytest.raises(ValueError):
         RerankItem(
             evidence_id=1,
             score=-0.1,
@@ -110,38 +102,22 @@ def test_parse_response_returns_rankings():
         }
     )
 
-    results = GeminiReranker._parse_response(
-        text
-    )
+    results = GeminiReranker._parse_response(text)
 
     assert len(results) == 2
 
-    assert (
-        results[0].evidence_id
-        == 1
-    )
+    assert results[0].evidence_id == 1
 
-    assert (
-        results[0].score
-        == 0.90
-    )
+    assert results[0].score == 0.90
 
-    assert (
-        results[1].evidence_id
-        == 2
-    )
+    assert results[1].evidence_id == 2
 
-    assert (
-        results[1].score
-        == 0.60
-    )
+    assert results[1].score == 0.60
 
 
 def test_parse_response_rejects_invalid_json():
 
-    results = GeminiReranker._parse_response(
-        "this is not json"
-    )
+    results = GeminiReranker._parse_response("this is not json")
 
     assert results == []
 
@@ -159,9 +135,7 @@ def test_parse_response_rejects_invalid_schema():
         }
     )
 
-    results = GeminiReranker._parse_response(
-        text
-    )
+    results = GeminiReranker._parse_response(text)
 
     assert results == []
 
@@ -183,9 +157,7 @@ def test_parse_response_rejects_duplicate_evidence_ids():
         }
     )
 
-    results = GeminiReranker._parse_response(
-        text
-    )
+    results = GeminiReranker._parse_response(text)
 
     assert results == []
 
@@ -236,35 +208,17 @@ def test_apply_rankings_sorts_by_gemini_score():
 
     assert len(results) == 3
 
-    assert (
-        results[0].chunk_id
-        == second.chunk_id
-    )
+    assert results[0].chunk_id == second.chunk_id
 
-    assert (
-        results[1].chunk_id
-        == third.chunk_id
-    )
+    assert results[1].chunk_id == third.chunk_id
 
-    assert (
-        results[2].chunk_id
-        == first.chunk_id
-    )
+    assert results[2].chunk_id == first.chunk_id
 
-    assert (
-        results[0].rerank_score
-        == 0.95
-    )
+    assert results[0].rerank_score == 0.95
 
-    assert (
-        results[1].rerank_score
-        == 0.60
-    )
+    assert results[1].rerank_score == 0.60
 
-    assert (
-        results[2].rerank_score
-        == 0.20
-    )
+    assert results[2].rerank_score == 0.20
 
 
 def test_apply_rankings_respects_top_k():
@@ -298,15 +252,9 @@ def test_apply_rankings_respects_top_k():
 
     assert len(results) == 2
 
-    assert (
-        results[0].rerank_score
-        == 0.90
-    )
+    assert results[0].rerank_score == 0.90
 
-    assert (
-        results[1].rerank_score
-        == 0.80
-    )
+    assert results[1].rerank_score == 0.80
 
 
 def test_apply_rankings_rejects_missing_evidence_ids():
@@ -338,20 +286,11 @@ def test_apply_rankings_rejects_missing_evidence_ids():
     # to the original RRF ordering.
     assert len(results) == 3
 
-    assert (
-        results[0].rrf_score
-        == 0.50
-    )
+    assert results[0].rrf_score == 0.50
 
-    assert (
-        results[1].rrf_score
-        == 0.40
-    )
+    assert results[1].rrf_score == 0.40
 
-    assert (
-        results[2].rrf_score
-        == 0.30
-    )
+    assert results[2].rrf_score == 0.30
 
 
 def test_apply_rankings_rejects_invalid_evidence_id():
@@ -380,15 +319,9 @@ def test_apply_rankings_rejects_invalid_evidence_id():
 
     assert len(results) == 2
 
-    assert (
-        results[0].rrf_score
-        == 0.50
-    )
+    assert results[0].rrf_score == 0.50
 
-    assert (
-        results[1].rrf_score
-        == 0.40
-    )
+    assert results[1].rrf_score == 0.40
 
 
 def test_apply_rankings_preserves_original_evidence():
@@ -418,26 +351,14 @@ def test_apply_rankings_preserves_original_evidence():
         top_k=2,
     )
 
-    assert (
-        results[0].chunk_id
-        == original_second.chunk_id
-    )
+    assert results[0].chunk_id == original_second.chunk_id
 
-    assert (
-        results[1].chunk_id
-        == original_first.chunk_id
-    )
+    assert results[1].chunk_id == original_first.chunk_id
 
     # Original objects are not mutated.
-    assert (
-        original_first.rerank_score
-        is None
-    )
+    assert original_first.rerank_score is None
 
-    assert (
-        original_second.rerank_score
-        is None
-    )
+    assert original_second.rerank_score is None
 
 
 def test_fallback_sorts_by_rrf_score():
@@ -491,9 +412,7 @@ async def test_rerank_returns_empty_for_zero_top_k():
 
     reranker = make_reranker()
 
-    evidence = [
-        make_evidence(0.5)
-    ]
+    evidence = [make_evidence(0.5)]
 
     results = await reranker.rerank(
         query="test query",
@@ -509,9 +428,7 @@ async def test_rerank_returns_empty_for_negative_top_k():
 
     reranker = make_reranker()
 
-    evidence = [
-        make_evidence(0.5)
-    ]
+    evidence = [make_evidence(0.5)]
 
     results = await reranker.rerank(
         query="test query",
@@ -557,11 +474,7 @@ async def test_rerank_calls_gemini_and_applies_rankings():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            return_value=response
-        )
-    )
+    reranker.client.aio.models.generate_content = AsyncMock(return_value=response)
 
     results = await reranker.rerank(
         query="Which policy applies?",
@@ -571,41 +484,21 @@ async def test_rerank_calls_gemini_and_applies_rankings():
 
     assert len(results) == 2
 
-    assert (
-        results[0].chunk_id
-        == first.chunk_id
-    )
+    assert results[0].chunk_id == first.chunk_id
 
-    assert (
-        results[0].rerank_score
-        == 0.95
-    )
+    assert results[0].rerank_score == 0.95
 
-    assert (
-        results[1].chunk_id
-        == second.chunk_id
-    )
+    assert results[1].chunk_id == second.chunk_id
 
-    assert (
-        results[1].rerank_score
-        == 0.40
-    )
+    assert results[1].rerank_score == 0.40
 
     reranker.client.aio.models.generate_content.assert_awaited_once()
 
-    call = (
-        reranker.client.aio.models.generate_content.await_args
-    )
+    call = reranker.client.aio.models.generate_content.await_args
 
-    assert (
-        call.kwargs["model"]
-        == "test-model"
-    )
+    assert call.kwargs["model"] == "test-model"
 
-    assert (
-        call.kwargs["config"].response_mime_type
-        == "application/json"
-    )
+    assert call.kwargs["config"].response_mime_type == "application/json"
 
 
 @pytest.mark.asyncio
@@ -629,11 +522,7 @@ async def test_rerank_falls_back_when_gemini_returns_empty_text():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            return_value=response
-        )
-    )
+    reranker.client.aio.models.generate_content = AsyncMock(return_value=response)
 
     results = await reranker.rerank(
         query="test query",
@@ -671,11 +560,7 @@ async def test_rerank_falls_back_when_gemini_returns_invalid_json():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            return_value=response
-        )
-    )
+    reranker.client.aio.models.generate_content = AsyncMock(return_value=response)
 
     results = await reranker.rerank(
         query="test query",
@@ -718,11 +603,7 @@ async def test_rerank_falls_back_when_gemini_omits_evidence():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            return_value=response
-        )
-    )
+    reranker.client.aio.models.generate_content = AsyncMock(return_value=response)
 
     results = await reranker.rerank(
         query="test query",
@@ -769,11 +650,7 @@ async def test_rerank_falls_back_when_gemini_returns_duplicate_ids():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            return_value=response
-        )
-    )
+    reranker.client.aio.models.generate_content = AsyncMock(return_value=response)
 
     results = await reranker.rerank(
         query="test query",
@@ -807,12 +684,8 @@ async def test_rerank_falls_back_when_gemini_raises_exception():
 
     reranker.client = MagicMock()
 
-    reranker.client.aio.models.generate_content = (
-        AsyncMock(
-            side_effect=RuntimeError(
-                "Gemini unavailable"
-            )
-        )
+    reranker.client.aio.models.generate_content = AsyncMock(
+        side_effect=RuntimeError("Gemini unavailable")
     )
 
     results = await reranker.rerank(

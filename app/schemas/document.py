@@ -7,7 +7,6 @@ from app.models.document import DocumentStatus
 
 
 class DocumentResponse(BaseModel):
-
     model_config = ConfigDict(
         from_attributes=True,
     )

@@ -18,7 +18,6 @@ from app.db.base import Base
 
 
 class DocumentStatus(enum.StrEnum):
-
     UPLOADED = "uploaded"
     PROCESSING = "processing"
     INDEXED = "indexed"
@@ -27,7 +26,6 @@ class DocumentStatus(enum.StrEnum):
 
 
 class Document(Base):
-
     __tablename__ = "documents"
 
     __table_args__ = (

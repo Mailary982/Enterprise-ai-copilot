@@ -13,13 +13,9 @@ from app.main import app
 client = TestClient(app)
 
 
-USER_ID = uuid.UUID(
-    "11111111-1111-1111-1111-111111111111"
-)
+USER_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")
 
-TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
 
 def test_login_returns_access_token() -> None:
@@ -36,15 +32,12 @@ def test_login_returns_access_token() -> None:
         },
     )()
 
-    mock_authenticate = AsyncMock(
-        return_value=mock_user
-    )
+    mock_authenticate = AsyncMock(return_value=mock_user)
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
@@ -57,20 +50,14 @@ def test_login_returns_access_token() -> None:
 
     data = response.json()
 
-    assert (
-        data["token_type"]
-        == "bearer"
-    )
+    assert data["token_type"] == "bearer"
 
     assert isinstance(
         data["access_token"],
         str,
     )
 
-    assert (
-        len(data["access_token"])
-        > 20
-    )
+    assert len(data["access_token"]) > 20
 
     mock_authenticate.assert_awaited_once()
 
@@ -89,15 +76,12 @@ def test_login_token_contains_correct_claims() -> None:
         },
     )()
 
-    mock_authenticate = AsyncMock(
-        return_value=mock_user
-    )
+    mock_authenticate = AsyncMock(return_value=mock_user)
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
@@ -108,34 +92,21 @@ def test_login_token_contains_correct_claims() -> None:
 
     assert response.status_code == 200
 
-    token = response.json()[
-        "access_token"
-    ]
+    token = response.json()["access_token"]
 
     settings = get_settings()
 
     payload = jwt.decode(
         token,
         settings.jwt_secret_key,
-        algorithms=[
-            settings.jwt_algorithm
-        ],
+        algorithms=[settings.jwt_algorithm],
     )
 
-    assert (
-        payload["sub"]
-        == str(USER_ID)
-    )
+    assert payload["sub"] == str(USER_ID)
 
-    assert (
-        payload["tenant_id"]
-        == str(TENANT_ID)
-    )
+    assert payload["tenant_id"] == str(TENANT_ID)
 
-    assert (
-        payload["type"]
-        == "access"
-    )
+    assert payload["type"] == "access"
 
     assert "iat" in payload
     assert "exp" in payload
@@ -143,17 +114,12 @@ def test_login_token_contains_correct_claims() -> None:
 
 def test_login_with_invalid_credentials_returns_401() -> None:
 
-    mock_authenticate = AsyncMock(
-        side_effect=InvalidCredentialsError(
-            "Invalid email or password."
-        )
-    )
+    mock_authenticate = AsyncMock(side_effect=InvalidCredentialsError("Invalid email or password."))
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
@@ -164,32 +130,19 @@ def test_login_with_invalid_credentials_returns_401() -> None:
 
     assert response.status_code == 401
 
-    assert (
-        response.json()["detail"]
-        == "Invalid email or password."
-    )
+    assert response.json()["detail"] == "Invalid email or password."
 
-    assert (
-        response.headers[
-            "www-authenticate"
-        ]
-        == "Bearer"
-    )
+    assert response.headers["www-authenticate"] == "Bearer"
 
 
 def test_login_with_unknown_user_returns_401() -> None:
 
-    mock_authenticate = AsyncMock(
-        side_effect=InvalidCredentialsError(
-            "Invalid email or password."
-        )
-    )
+    mock_authenticate = AsyncMock(side_effect=InvalidCredentialsError("Invalid email or password."))
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
@@ -200,25 +153,17 @@ def test_login_with_unknown_user_returns_401() -> None:
 
     assert response.status_code == 401
 
-    assert (
-        response.json()["detail"]
-        == "Invalid email or password."
-    )
+    assert response.json()["detail"] == "Invalid email or password."
 
 
 def test_login_with_inactive_user_returns_401() -> None:
 
-    mock_authenticate = AsyncMock(
-        side_effect=InvalidCredentialsError(
-            "Invalid email or password."
-        )
-    )
+    mock_authenticate = AsyncMock(side_effect=InvalidCredentialsError("Invalid email or password."))
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
@@ -229,10 +174,7 @@ def test_login_with_inactive_user_returns_401() -> None:
 
     assert response.status_code == 401
 
-    assert (
-        response.json()["detail"]
-        == "Invalid email or password."
-    )
+    assert response.json()["detail"] == "Invalid email or password."
 
 
 def test_login_normalizes_email() -> None:
@@ -249,21 +191,16 @@ def test_login_normalizes_email() -> None:
         },
     )()
 
-    mock_authenticate = AsyncMock(
-        return_value=mock_user
-    )
+    mock_authenticate = AsyncMock(return_value=mock_user)
 
     with patch(
         "app.auth.routes.authenticate_user",
         mock_authenticate,
     ):
-
         response = client.post(
             "/auth/login",
             json={
-                "email": (
-                    "  USER@EXAMPLE.COM  "
-                ),
+                "email": ("  USER@EXAMPLE.COM  "),
                 "password": "StrongPassword123!",
             },
         )
@@ -271,9 +208,7 @@ def test_login_normalizes_email() -> None:
     assert response.status_code == 200
 
     mock_authenticate.assert_awaited_once_with(
-        session=mock_authenticate.call_args.kwargs[
-            "session"
-        ],
+        session=mock_authenticate.call_args.kwargs["session"],
         email="  USER@EXAMPLE.COM  ",
         password="StrongPassword123!",
     )

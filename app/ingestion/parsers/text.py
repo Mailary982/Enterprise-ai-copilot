@@ -5,15 +5,12 @@ from app.ingestion.parsers.base import (
 
 
 class TextParser(DocumentParser):
-
     async def parse(
         self,
         data: bytes,
     ) -> list[ParsedPage]:
 
-        text = data.decode(
-            "utf-8"
-        )
+        text = data.decode("utf-8")
 
         return [
             ParsedPage(

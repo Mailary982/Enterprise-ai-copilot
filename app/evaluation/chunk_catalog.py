@@ -87,10 +87,7 @@ async def export_chunk_catalog(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=(
-            "Export indexed document chunks for "
-            "RAG evaluation dataset authoring."
-        )
+        description=("Export indexed document chunks for RAG evaluation dataset authoring.")
     )
 
     parser.add_argument(
@@ -116,10 +113,7 @@ def main() -> None:
         )
     )
 
-    print(
-        f"Exported {count} indexed chunks to "
-        f"{args.output}"
-    )
+    print(f"Exported {count} indexed chunks to {args.output}")
 
 
 if __name__ == "__main__":

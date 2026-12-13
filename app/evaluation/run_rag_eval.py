@@ -17,11 +17,7 @@ from app.rag.service import RAGService
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Run retrieval-only RAG evaluation."
-        )
-    )
+    parser = argparse.ArgumentParser(description=("Run retrieval-only RAG evaluation."))
 
     parser.add_argument(
         "--tenant-id",
@@ -51,10 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser.add_argument(
         "--output",
-        default=(
-            "tests/evaluation/datasets/"
-            "rag_retrieval_eval_results.json"
-        ),
+        default=("tests/evaluation/datasets/rag_retrieval_eval_results.json"),
         help="Output JSON path.",
     )
 
@@ -68,12 +61,8 @@ def result_to_dict(
     return {
         "case_id": result.case_id,
         "retrieval": {
-            "recall_at_k": (
-                result.retrieval.recall_at_k
-            ),
-            "reciprocal_rank": (
-                result.retrieval.reciprocal_rank
-            ),
+            "recall_at_k": (result.retrieval.recall_at_k),
+            "reciprocal_rank": (result.retrieval.reciprocal_rank),
         },
         "passed": result.passed,
     }
@@ -87,15 +76,10 @@ async def run_evaluation(
     min_recall: float,
 ) -> int:
 
-    cases = EvaluationDatasetLoader.load(
-        dataset_path
-    )
+    cases = EvaluationDatasetLoader.load(dataset_path)
 
     async with AsyncSessionLocal() as session:
-
-        rag_service = RAGService(
-            session=session
-        )
+        rag_service = RAGService(session=session)
 
         adapter = RAGRetrievalEvaluationAdapter(
             rag_service=rag_service,
@@ -120,10 +104,7 @@ async def run_evaluation(
 
     output_path.write_text(
         json.dumps(
-            [
-                result_to_dict(result)
-                for result in results
-            ],
+            [result_to_dict(result) for result in results],
             indent=2,
         ),
         encoding="utf-8",
@@ -134,42 +115,19 @@ async def run_evaluation(
     print("RAG RETRIEVAL EVALUATION")
     print("=" * 64)
 
-    print(
-        f"Cases:                 "
-        f"{summary.total_cases}"
-    )
+    print(f"Cases:                 {summary.total_cases}")
 
-    print(
-        f"Passed:                "
-        f"{summary.passed_cases}/"
-        f"{summary.total_cases}"
-    )
+    print(f"Passed:                {summary.passed_cases}/{summary.total_cases}")
 
-    print(
-        f"Failed:                "
-        f"{summary.failed_cases}/"
-        f"{summary.total_cases}"
-    )
+    print(f"Failed:                {summary.failed_cases}/{summary.total_cases}")
 
-    print(
-        f"Pass rate:             "
-        f"{summary.pass_rate:.2%}"
-    )
+    print(f"Pass rate:             {summary.pass_rate:.2%}")
 
-    print(
-        f"Average Recall@{retrieval_k}:      "
-        f"{summary.average_recall_at_k:.4f}"
-    )
+    print(f"Average Recall@{retrieval_k}:      {summary.average_recall_at_k:.4f}")
 
-    print(
-        f"Mean Reciprocal Rank:   "
-        f"{summary.mean_reciprocal_rank:.4f}"
-    )
+    print(f"Mean Reciprocal Rank:   {summary.mean_reciprocal_rank:.4f}")
 
-    print(
-        f"Detailed results:      "
-        f"{output_path}"
-    )
+    print(f"Detailed results:      {output_path}")
 
     print("=" * 64)
 
@@ -178,12 +136,7 @@ async def run_evaluation(
     print("-" * 64)
 
     for result in results:
-
-        status = (
-            "PASS"
-            if result.passed
-            else "FAIL"
-        )
+        status = "PASS" if result.passed else "FAIL"
 
         print(
             f"{status:<5} "
@@ -194,11 +147,7 @@ async def run_evaluation(
             f"{result.retrieval.reciprocal_rank:.2f}"
         )
 
-    return (
-        0
-        if summary.failed_cases == 0
-        else 1
-    )
+    return 0 if summary.failed_cases == 0 else 1
 
 
 def main() -> None:
@@ -206,19 +155,13 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
 
-    tenant_id = uuid.UUID(
-        args.tenant_id
-    )
+    tenant_id = uuid.UUID(args.tenant_id)
 
     exit_code = asyncio.run(
         run_evaluation(
             tenant_id=tenant_id,
-            dataset_path=Path(
-                args.dataset
-            ),
-            output_path=Path(
-                args.output
-            ),
+            dataset_path=Path(args.dataset),
+            output_path=Path(args.output),
             retrieval_k=args.retrieval_k,
             min_recall=args.min_recall,
         )

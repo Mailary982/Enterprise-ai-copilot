@@ -24,13 +24,9 @@ class EvaluationCase:
 
     case_id: str
     question: str
-    expected_chunk_ids: frozenset[uuid.UUID] = field(
-        default_factory=frozenset
-    )
+    expected_chunk_ids: frozenset[uuid.UUID] = field(default_factory=frozenset)
     expected_answer: str | None = None
-    expected_citations: frozenset[uuid.UUID] = field(
-        default_factory=frozenset
-    )
+    expected_citations: frozenset[uuid.UUID] = field(default_factory=frozenset)
 
 
 @dataclass(frozen=True)

@@ -18,13 +18,9 @@ from app.main import app
 client = TestClient(app)
 
 
-USER_ID = uuid.UUID(
-    "11111111-1111-1111-1111-111111111111"
-)
+USER_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")
 
-TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
 
 CURRENT_USER = AuthenticatedUser(
@@ -39,9 +35,7 @@ async def override_get_db():
     yield None
 
 
-app.dependency_overrides[
-    get_db
-] = override_get_db
+app.dependency_overrides[get_db] = override_get_db
 
 
 def make_token(
@@ -64,11 +58,7 @@ def test_chat_without_token_returns_401() -> None:
 
     response = client.post(
         "/chat",
-        params={
-            "question": (
-                "What is the P1 response target?"
-            )
-        },
+        params={"question": ("What is the P1 response target?")},
     )
 
     assert response.status_code == 401
@@ -83,14 +73,8 @@ def test_chat_with_invalid_token_returns_401() -> None:
 
     response = client.post(
         "/chat",
-        headers={
-            "Authorization": "Bearer invalid-token"
-        },
-        params={
-            "question": (
-                "What is the P1 response target?"
-            )
-        },
+        headers={"Authorization": "Bearer invalid-token"},
+        params={"question": ("What is the P1 response target?")},
     )
 
     assert response.status_code == 401
@@ -107,25 +91,12 @@ def test_chat_with_tampered_token_returns_401() -> None:
 
     parts = token.split(".")
 
-    tampered_token = (
-        parts[0]
-        + "."
-        + parts[1]
-        + ".tampered"
-    )
+    tampered_token = parts[0] + "." + parts[1] + ".tampered"
 
     response = client.post(
         "/chat",
-        headers={
-            "Authorization": (
-                f"Bearer {tampered_token}"
-            )
-        },
-        params={
-            "question": (
-                "What is the P1 response target?"
-            )
-        },
+        headers={"Authorization": (f"Bearer {tampered_token}")},
+        params={"question": ("What is the P1 response target?")},
     )
 
     assert response.status_code == 401
@@ -140,20 +111,14 @@ def test_expired_token_returns_401() -> None:
 
     settings = get_settings()
 
-    now = datetime.now(
-        UTC
-    )
+    now = datetime.now(UTC)
 
     token = jwt.encode(
         {
             "sub": str(USER_ID),
             "tenant_id": str(TENANT_ID),
-            "iat": now - timedelta(
-                minutes=10
-            ),
-            "exp": now - timedelta(
-                minutes=5
-            ),
+            "iat": now - timedelta(minutes=10),
+            "exp": now - timedelta(minutes=5),
             "type": "access",
         },
         _get_secret_key(),
@@ -162,14 +127,8 @@ def test_expired_token_returns_401() -> None:
 
     response = client.post(
         "/chat",
-        headers={
-            "Authorization": f"Bearer {token}"
-        },
-        params={
-            "question": (
-                "What is the P1 response target?"
-            )
-        },
+        headers={"Authorization": f"Bearer {token}"},
+        params={"question": ("What is the P1 response target?")},
     )
 
     assert response.status_code == 401
@@ -180,46 +139,30 @@ def test_valid_token_allows_chat() -> None:
     async def override_current_user() -> AuthenticatedUser:
         return CURRENT_USER
 
-    app.dependency_overrides[
-        get_current_user
-    ] = override_current_user
+    app.dependency_overrides[get_current_user] = override_current_user
 
     token = make_token()
 
-    with patch(
-        "app.api.routes.chat.RAGService"
-    ) as mock_service_class:
-
-        mock_service = (
-            mock_service_class.return_value
-        )
+    with patch("app.api.routes.chat.RAGService") as mock_service_class:
+        mock_service = mock_service_class.return_value
 
         mock_service.answer = AsyncMock(
             return_value=(
-                "The P1 response target is "
-                "30 minutes [Evidence 1].",
+                "The P1 response target is 30 minutes [Evidence 1].",
                 [],
             )
         )
 
         response = client.post(
             "/chat",
-            headers={
-                "Authorization": f"Bearer {token}"
-            },
-            params={
-                "question": (
-                    "What is the P1 response target?"
-                )
-            },
+            headers={"Authorization": f"Bearer {token}"},
+            params={"question": ("What is the P1 response target?")},
         )
 
     assert response.status_code == 200
 
     mock_service.answer.assert_awaited_once_with(
-        question=(
-            "What is the P1 response target?"
-        ),
+        question=("What is the P1 response target?"),
         tenant_id=TENANT_ID,
     )
 
@@ -229,54 +172,34 @@ def test_client_cannot_override_authenticated_tenant() -> None:
     async def override_current_user() -> AuthenticatedUser:
         return CURRENT_USER
 
-    app.dependency_overrides[
-        get_current_user
-    ] = override_current_user
+    app.dependency_overrides[get_current_user] = override_current_user
 
     token = make_token()
 
-    attacker_tenant_id = uuid.UUID(
-        "00000000-0000-0000-0000-000000000099"
-    )
+    attacker_tenant_id = uuid.UUID("00000000-0000-0000-0000-000000000099")
 
-    with patch(
-        "app.api.routes.chat.RAGService"
-    ) as mock_service_class:
-
-        mock_service = (
-            mock_service_class.return_value
-        )
+    with patch("app.api.routes.chat.RAGService") as mock_service_class:
+        mock_service = mock_service_class.return_value
 
         mock_service.answer = AsyncMock(
             return_value=(
-                "The P1 response target is "
-                "30 minutes [Evidence 1].",
+                "The P1 response target is 30 minutes [Evidence 1].",
                 [],
             )
         )
 
         response = client.post(
             "/chat",
-            headers={
-                "Authorization": f"Bearer {token}"
-            },
-            params={
-                "question": (
-                    "What is the P1 response target?"
-                )
-            },
+            headers={"Authorization": f"Bearer {token}"},
+            params={"question": ("What is the P1 response target?")},
             json={
-                "tenant_id": str(
-                    attacker_tenant_id
-                ),
+                "tenant_id": str(attacker_tenant_id),
             },
         )
 
     assert response.status_code == 200
 
     mock_service.answer.assert_awaited_once_with(
-        question=(
-            "What is the P1 response target?"
-        ),
+        question=("What is the P1 response target?"),
         tenant_id=TENANT_ID,
     )

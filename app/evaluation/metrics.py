@@ -24,18 +24,11 @@ def recall_at_k(
     if k <= 0:
         return 0.0
 
-    retrieved = set(
-        retrieved_chunk_ids[:k]
-    )
+    retrieved = set(retrieved_chunk_ids[:k])
 
-    relevant_retrieved = (
-        retrieved & expected_chunk_ids
-    )
+    relevant_retrieved = retrieved & expected_chunk_ids
 
-    return (
-        len(relevant_retrieved)
-        / len(expected_chunk_ids)
-    )
+    return len(relevant_retrieved) / len(expected_chunk_ids)
 
 
 def reciprocal_rank(
@@ -100,21 +93,13 @@ def calculate_retrieval_metrics(
 
     return RetrievalMetrics(
         recall_at_k=recall_at_k(
-            retrieved_chunk_ids=(
-                retrieved_chunk_ids
-            ),
-            expected_chunk_ids=(
-                expected_chunk_ids
-            ),
+            retrieved_chunk_ids=(retrieved_chunk_ids),
+            expected_chunk_ids=(expected_chunk_ids),
             k=k,
         ),
         reciprocal_rank=reciprocal_rank(
-            retrieved_chunk_ids=(
-                retrieved_chunk_ids
-            ),
-            expected_chunk_ids=(
-                expected_chunk_ids
-            ),
+            retrieved_chunk_ids=(retrieved_chunk_ids),
+            expected_chunk_ids=(expected_chunk_ids),
         ),
         precision_at_k=precision_at_k(
             retrieved_chunk_ids=retrieved_chunk_ids,
@@ -139,9 +124,7 @@ def citation_precision(
 
     cited = set(cited_chunk_ids)
 
-    correct = (
-        cited & expected_chunk_ids
-    )
+    correct = cited & expected_chunk_ids
 
     return len(correct) / len(cited)
 
@@ -156,14 +139,9 @@ def citation_recall(
 
     cited = set(cited_chunk_ids)
 
-    correct = (
-        cited & expected_chunk_ids
-    )
+    correct = cited & expected_chunk_ids
 
-    return (
-        len(correct)
-        / len(expected_chunk_ids)
-    )
+    return len(correct) / len(expected_chunk_ids)
 
 
 def calculate_citation_metrics(
@@ -213,9 +191,7 @@ _STOPWORDS = frozenset(
 
 def _content_tokens(text: str) -> set[str]:
     return {
-        tok
-        for tok in _TOKEN_RE.findall(text.lower())
-        if tok not in _STOPWORDS and len(tok) > 1
+        tok for tok in _TOKEN_RE.findall(text.lower()) if tok not in _STOPWORDS and len(tok) > 1
     }
 
 
@@ -242,19 +218,11 @@ def calculate_generation_metrics(
         faithfulness = len(ans_tokens & ev_tokens) / len(ans_tokens)
 
     q_tokens = _content_tokens(question)
-    relevance = (
-        len(q_tokens & ans_tokens) / len(q_tokens)
-        if q_tokens and ans_tokens
-        else 0.0
-    )
+    relevance = len(q_tokens & ans_tokens) / len(q_tokens) if q_tokens and ans_tokens else 0.0
 
     if expected_answer:
         exp_tokens = _content_tokens(expected_answer)
-        correctness = (
-            len(exp_tokens & ans_tokens) / len(exp_tokens)
-            if exp_tokens
-            else 0.0
-        )
+        correctness = len(exp_tokens & ans_tokens) / len(exp_tokens) if exp_tokens else 0.0
     else:
         correctness = 1.0 if ans_tokens else 0.0
 

@@ -9,7 +9,6 @@ class ParsedPage:
 
 
 class DocumentParser(ABC):
-
     @abstractmethod
     async def parse(
         self,

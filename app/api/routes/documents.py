@@ -58,9 +58,7 @@ storage = get_object_storage()
 # database/model migration.
 # -------------------------------------------------------------
 
-DOCUMENT_CHECKSUM_CONSTRAINT = (
-    "uq_documents_tenant_checksum"
-)
+DOCUMENT_CHECKSUM_CONSTRAINT = "uq_documents_tenant_checksum"
 
 
 def is_duplicate_document_integrity_error(
@@ -81,21 +79,12 @@ def is_duplicate_document_integrity_error(
         None,
     )
 
-    if constraint_name is not None:
+    if isinstance(constraint_name, str):
+        return constraint_name == DOCUMENT_CHECKSUM_CONSTRAINT
 
-        return (
-            constraint_name
-            == DOCUMENT_CHECKSUM_CONSTRAINT
-        )
+    error_message = str(original_exception)
 
-    error_message = str(
-        original_exception
-    )
-
-    return (
-        DOCUMENT_CHECKSUM_CONSTRAINT
-        in error_message
-    )
+    return DOCUMENT_CHECKSUM_CONSTRAINT in error_message
 
 
 @router.post(
@@ -106,9 +95,7 @@ def is_duplicate_document_integrity_error(
 async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
-    current_user: AuthenticatedUser = Depends(
-        require_permission(Permission.DOCUMENTS_WRITE)
-    ),
+    current_user: AuthenticatedUser = Depends(require_permission(Permission.DOCUMENTS_WRITE)),
     db: AsyncSession = Depends(get_db),
 ) -> Document:
 
@@ -117,17 +104,13 @@ async def upload_document(
     # ---------------------------------------------------------
 
     try:
-
         (
             data,
             checksum,
             filename,
-        ) = await DocumentService.validate_upload(
-            file
-        )
+        ) = await DocumentService.validate_upload(file)
 
     except DocumentValidationError as exc:
-
         raise HTTPException(
             status_code=400,
             detail=str(exc),
@@ -138,25 +121,17 @@ async def upload_document(
     #    for the current tenant.
     # ---------------------------------------------------------
 
-    repository = DocumentRepository(
-        db
-    )
+    repository = DocumentRepository(db)
 
-    existing_document = (
-        await repository.get_by_checksum(
-            tenant_id=current_user.tenant_id,
-            checksum=checksum,
-        )
+    existing_document = await repository.get_by_checksum(
+        tenant_id=current_user.tenant_id,
+        checksum=checksum,
     )
 
     if existing_document is not None:
-
         raise HTTPException(
             status_code=409,
-            detail=(
-                "A document with the same "
-                "content already exists."
-            ),
+            detail=("A document with the same content already exists."),
         )
 
     # ---------------------------------------------------------
@@ -165,11 +140,7 @@ async def upload_document(
 
     document_id = uuid.uuid4()
 
-    storage_key = (
-        f"{current_user.tenant_id}/"
-        f"{document_id}/"
-        f"{filename}"
-    )
+    storage_key = f"{current_user.tenant_id}/{document_id}/{filename}"
 
     # ---------------------------------------------------------
     # 4. Store uploaded file
@@ -195,22 +166,15 @@ async def upload_document(
         storage_uri=storage_uri,
         status=DocumentStatus.UPLOADED,
         checksum=checksum,
-        content_type=(
-            file.content_type
-            or "application/octet-stream"
-        ),
+        content_type=(file.content_type or "application/octet-stream"),
         file_size=len(data),
         created_by=current_user.user_id,
     )
 
     try:
-
-        document = await repository.create(
-            document
-        )
+        document = await repository.create(document)
 
     except IntegrityError as exc:
-
         await db.rollback()
 
         # -----------------------------------------------------
@@ -218,28 +182,18 @@ async def upload_document(
         # represents a duplicate upload.
         # -----------------------------------------------------
 
-        if is_duplicate_document_integrity_error(
-            exc
-        ):
-
+        if is_duplicate_document_integrity_error(exc):
             try:
-
-                await storage.delete(
-                    storage_uri
-                )
+                await storage.delete(storage_uri)
 
             except Exception:
-
                 # Never hide the original duplicate error
                 # because storage cleanup failed.
                 pass
 
             raise HTTPException(
                 status_code=409,
-                detail=(
-                    "A document with the same "
-                    "content already exists."
-                ),
+                detail=("A document with the same content already exists."),
             ) from exc
 
         # -----------------------------------------------------
@@ -251,33 +205,24 @@ async def upload_document(
         # -----------------------------------------------------
 
         try:
-
-            await storage.delete(
-                storage_uri
-            )
+            await storage.delete(storage_uri)
 
         except Exception:
-
             # Do not hide the original database exception.
             pass
 
         raise
 
     except Exception:
-
         await db.rollback()
 
         # Any unexpected database failure after storage
         # creation must also clean up the newly-created object.
 
         try:
-
-            await storage.delete(
-                storage_uri
-            )
+            await storage.delete(storage_uri)
 
         except Exception:
-
             # Cleanup failure should not hide the original
             # database exception.
             pass
@@ -307,21 +252,18 @@ async def process_document_in_background(
     )
 
     async with AsyncSessionLocal() as session:
-
         service = IngestionService(
             session=session,
             storage=storage,
         )
 
         try:
-
             await service.process(
                 document_id=document_id,
                 tenant_id=tenant_id,
             )
 
         except Exception:
-
             # IngestionService is responsible for
             # recording the document as FAILED.
             return
@@ -341,15 +283,11 @@ async def list_documents(
         ge=1,
         le=100,
     ),
-    current_user: AuthenticatedUser = Depends(
-        require_permission(Permission.DOCUMENTS_READ)
-    ),
+    current_user: AuthenticatedUser = Depends(require_permission(Permission.DOCUMENTS_READ)),
     db: AsyncSession = Depends(get_db),
 ) -> list[Document]:
 
-    repository = DocumentRepository(
-        db
-    )
+    repository = DocumentRepository(db)
 
     return await repository.list_by_tenant(
         tenant_id=current_user.tenant_id,
@@ -364,15 +302,11 @@ async def list_documents(
 )
 async def get_document(
     document_id: uuid.UUID,
-    current_user: AuthenticatedUser = Depends(
-        require_permission(Permission.DOCUMENTS_READ)
-    ),
+    current_user: AuthenticatedUser = Depends(require_permission(Permission.DOCUMENTS_READ)),
     db: AsyncSession = Depends(get_db),
 ) -> Document:
 
-    repository = DocumentRepository(
-        db
-    )
+    repository = DocumentRepository(db)
 
     document = await repository.get_by_id(
         document_id=document_id,
@@ -380,7 +314,6 @@ async def get_document(
     )
 
     if document is None:
-
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
@@ -395,9 +328,7 @@ async def get_document(
 )
 async def delete_document(
     document_id: uuid.UUID,
-    current_user: AuthenticatedUser = Depends(
-        require_permission(Permission.DOCUMENTS_DELETE)
-    ),
+    current_user: AuthenticatedUser = Depends(require_permission(Permission.DOCUMENTS_DELETE)),
     db: AsyncSession = Depends(get_db),
 ) -> None:
     """Permanently delete a tenant-scoped document."""
@@ -436,8 +367,7 @@ async def delete_document(
         raise HTTPException(
             status_code=500,
             detail=(
-                "Document was deleted from the database, but the "
-                "stored file could not be removed."
+                "Document was deleted from the database, but the stored file could not be removed."
             ),
         ) from exc
 
@@ -451,15 +381,11 @@ async def delete_document(
 async def retry_document(
     document_id: uuid.UUID,
     background_tasks: BackgroundTasks,
-    current_user: AuthenticatedUser = Depends(
-        require_permission(Permission.DOCUMENTS_WRITE)
-    ),
+    current_user: AuthenticatedUser = Depends(require_permission(Permission.DOCUMENTS_WRITE)),
     db: AsyncSession = Depends(get_db),
 ) -> Document:
 
-    repository = DocumentRepository(
-        db
-    )
+    repository = DocumentRepository(db)
 
     document = await repository.get_by_id(
         document_id=document_id,
@@ -467,23 +393,15 @@ async def retry_document(
     )
 
     if document is None:
-
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
         )
 
-    if (
-        document.status
-        != DocumentStatus.FAILED
-    ):
-
+    if document.status != DocumentStatus.FAILED:
         raise HTTPException(
             status_code=400,
-            detail=(
-                "Only failed documents "
-                "can be retried."
-            ),
+            detail=("Only failed documents can be retried."),
         )
 
     background_tasks.add_task(

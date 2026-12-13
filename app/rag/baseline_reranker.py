@@ -2,7 +2,6 @@ from app.rag.schemas import RetrievedEvidence
 
 
 class BaselineReranker:
-
     async def rerank(
         self,
         query: str,

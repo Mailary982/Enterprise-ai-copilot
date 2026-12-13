@@ -6,13 +6,9 @@ import pytest
 from app.retrieval.lexical_search import LexicalSearch
 from app.retrieval.vector_search import VectorSearch
 
-TENANT_A = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_A = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
-TENANT_B = uuid.UUID(
-    "00000000-0000-0000-0000-000000000002"
-)
+TENANT_B = uuid.UUID("00000000-0000-0000-0000-000000000002")
 
 
 @pytest.mark.asyncio
@@ -24,13 +20,9 @@ async def test_vector_search_uses_requested_tenant() -> None:
 
     database_result.all.return_value = []
 
-    session.execute = AsyncMock(
-        return_value=database_result
-    )
+    session.execute = AsyncMock(return_value=database_result)
 
-    search = object.__new__(
-        VectorSearch
-    )
+    search = object.__new__(VectorSearch)
 
     search.session = session
     search.max_cosine_distance = 0.5
@@ -43,19 +35,11 @@ async def test_vector_search_uses_requested_tenant() -> None:
 
     session.execute.assert_awaited_once()
 
-    statement = (
-        session.execute.await_args.args[0]
-    )
+    statement = session.execute.await_args.args[0]
 
-    compiled = statement.compile(
-        compile_kwargs={
-            "literal_binds": False
-        }
-    )
+    compiled = statement.compile(compile_kwargs={"literal_binds": False})
 
-    sql = str(
-        compiled
-    )
+    sql = str(compiled)
 
     assert "document_chunks.tenant_id" in sql
 
@@ -71,13 +55,9 @@ async def test_lexical_search_uses_requested_tenant() -> None:
 
     database_result.all.return_value = []
 
-    session.execute = AsyncMock(
-        return_value=database_result
-    )
+    session.execute = AsyncMock(return_value=database_result)
 
-    search = LexicalSearch(
-        session=session
-    )
+    search = LexicalSearch(session=session)
 
     await search.search(
         query="travel policy",
@@ -87,19 +67,11 @@ async def test_lexical_search_uses_requested_tenant() -> None:
 
     session.execute.assert_awaited_once()
 
-    statement = (
-        session.execute.await_args.args[0]
-    )
+    statement = session.execute.await_args.args[0]
 
-    compiled = statement.compile(
-        compile_kwargs={
-            "literal_binds": False
-        }
-    )
+    compiled = statement.compile(compile_kwargs={"literal_binds": False})
 
-    sql = str(
-        compiled
-    )
+    sql = str(compiled)
 
     assert "document_chunks.tenant_id" in sql
 
@@ -115,13 +87,9 @@ async def test_vector_search_does_not_query_empty_tenant_results() -> None:
 
     database_result.all.return_value = []
 
-    session.execute = AsyncMock(
-        return_value=database_result
-    )
+    session.execute = AsyncMock(return_value=database_result)
 
-    search = object.__new__(
-        VectorSearch
-    )
+    search = object.__new__(VectorSearch)
 
     search.session = session
     search.max_cosine_distance = 0.5
@@ -146,13 +114,9 @@ async def test_lexical_search_does_not_query_empty_tenant_results() -> None:
 
     database_result.all.return_value = []
 
-    session.execute = AsyncMock(
-        return_value=database_result
-    )
+    session.execute = AsyncMock(return_value=database_result)
 
-    search = LexicalSearch(
-        session=session
-    )
+    search = LexicalSearch(session=session)
 
     results = await search.search(
         query="security policy",

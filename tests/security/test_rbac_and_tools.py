@@ -40,9 +40,7 @@ def test_rbac_permission_matrix() -> None:
 
 @pytest.mark.asyncio
 async def test_tool_authorization_blocks_unprivileged_roles() -> None:
-    viewer = AuthenticatedUser(
-        user_id=USER_ID, tenant_id=TENANT_ID, email="v@e.com", role="viewer"
-    )
+    viewer = AuthenticatedUser(user_id=USER_ID, tenant_id=TENANT_ID, email="v@e.com", role="viewer")
     analyst = AuthenticatedUser(
         user_id=USER_ID, tenant_id=TENANT_ID, email="a@e.com", role="analyst"
     )

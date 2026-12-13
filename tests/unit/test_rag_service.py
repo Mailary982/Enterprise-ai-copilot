@@ -14,16 +14,12 @@ from app.rag.service import (
     RAGService,
 )
 
-TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
 
 def make_service() -> RAGService:
 
-    service = object.__new__(
-        RAGService
-    )
+    service = object.__new__(RAGService)
 
     service.embedding_provider = MagicMock()
     service.llm = MagicMock()
@@ -53,9 +49,7 @@ def make_chunk(
     if page_number is None:
         chunk.chunk_metadata = {}
     else:
-        chunk.chunk_metadata = {
-            "page_number": page_number
-        }
+        chunk.chunk_metadata = {"page_number": page_number}
 
     return chunk
 
@@ -113,54 +107,33 @@ def configure_basic_pipeline(
     service: RAGService,
 ) -> None:
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="test question"
-                )
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[DecomposedQuery(query="test question")]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            return_value=[
-                0.1,
-                0.2,
-            ]
-        )
+    service.embedding_provider.embed = AsyncMock(
+        return_value=[
+            0.1,
+            0.2,
+        ]
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                make_hybrid_result(
-                    content="Important evidence.",
-                    document_name="policy.pdf",
-                    chunk_index=0,
-                    page_number=3,
-                    rrf_score=0.8,
-                )
-            ]
-        )
-    )
-
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
-
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The policy states the required rule "
-                "[Evidence 1]."
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            make_hybrid_result(
+                content="Important evidence.",
+                document_name="policy.pdf",
+                chunk_index=0,
+                page_number=3,
+                rrf_score=0.8,
             )
-        )
+        ]
+    )
+
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
+
+    service.llm.generate = AsyncMock(
+        return_value=("The policy states the required rule [Evidence 1].")
     )
 
 
@@ -174,10 +147,7 @@ async def test_empty_question_returns_insufficient_evidence():
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
@@ -189,27 +159,18 @@ async def test_decomposer_empty_result_returns_insufficient_evidence():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[]
-        )
-    )
+    service.query_decomposer.decompose = AsyncMock(return_value=[])
 
     answer, citations = await service.answer(
         question="What is the policy?",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
-    service.query_decomposer.decompose.assert_awaited_once_with(
-        "What is the policy?"
-    )
+    service.query_decomposer.decompose.assert_awaited_once_with("What is the policy?")
 
 
 @pytest.mark.asyncio
@@ -217,43 +178,24 @@ async def test_no_retrieval_results_returns_insufficient_evidence():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="What is the policy?"
-                )
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[DecomposedQuery(query="What is the policy?")]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            return_value=[0.1, 0.2]
-        )
-    )
+    service.embedding_provider.embed = AsyncMock(return_value=[0.1, 0.2])
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[]
-        )
-    )
+    service.hybrid_search.search = AsyncMock(return_value=[])
 
     answer, citations = await service.answer(
         question="What is the policy?",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
-    service.embedding_provider.embed.assert_awaited_once_with(
-        "What is the policy?"
-    )
+    service.embedding_provider.embed.assert_awaited_once_with("What is the policy?")
 
     service.hybrid_search.search.assert_awaited_once()
 
@@ -263,23 +205,16 @@ async def test_service_uses_authenticated_tenant_for_retrieval():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    call = (
-        service.hybrid_search.search.await_args
-    )
+    call = service.hybrid_search.search.await_args
 
-    assert (
-        call.kwargs["tenant_id"]
-        == TENANT_ID
-    )
+    assert call.kwargs["tenant_id"] == TENANT_ID
 
 
 @pytest.mark.asyncio
@@ -287,64 +222,38 @@ async def test_service_embeds_each_decomposed_query():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="first query"
-                ),
-                DecomposedQuery(
-                    query="second query"
-                ),
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[
+            DecomposedQuery(query="first query"),
+            DecomposedQuery(query="second query"),
+        ]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            side_effect=[
-                [0.1, 0.2],
-                [0.3, 0.4],
-            ]
-        )
+    service.embedding_provider.embed = AsyncMock(
+        side_effect=[
+            [0.1, 0.2],
+            [0.3, 0.4],
+        ]
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[]
-        )
-    )
+    service.hybrid_search.search = AsyncMock(return_value=[])
 
     answer, citations = await service.answer(
         question="combined question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
-    assert (
-        service.embedding_provider.embed.await_count
-        == 2
-    )
+    assert service.embedding_provider.embed.await_count == 2
 
-    calls = (
-        service.embedding_provider.embed.await_args_list
-    )
+    calls = service.embedding_provider.embed.await_args_list
 
-    assert (
-        calls[0].args[0]
-        == "first query"
-    )
+    assert calls[0].args[0] == "first query"
 
-    assert (
-        calls[1].args[0]
-        == "second query"
-    )
+    assert calls[1].args[0] == "second query"
 
 
 @pytest.mark.asyncio
@@ -352,67 +261,38 @@ async def test_service_runs_hybrid_search_for_each_decomposed_query():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="first query"
-                ),
-                DecomposedQuery(
-                    query="second query"
-                ),
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[
+            DecomposedQuery(query="first query"),
+            DecomposedQuery(query="second query"),
+        ]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            side_effect=[
-                [0.1, 0.2],
-                [0.3, 0.4],
-            ]
-        )
+    service.embedding_provider.embed = AsyncMock(
+        side_effect=[
+            [0.1, 0.2],
+            [0.3, 0.4],
+        ]
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[]
-        )
-    )
+    service.hybrid_search.search = AsyncMock(return_value=[])
 
     await service.answer(
         question="combined question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        service.hybrid_search.search.await_count
-        == 2
-    )
+    assert service.hybrid_search.search.await_count == 2
 
-    calls = (
-        service.hybrid_search.search.await_args_list
-    )
+    calls = service.hybrid_search.search.await_args_list
 
-    assert (
-        calls[0].kwargs["query"]
-        == "first query"
-    )
+    assert calls[0].kwargs["query"] == "first query"
 
-    assert (
-        calls[1].kwargs["query"]
-        == "second query"
-    )
+    assert calls[1].kwargs["query"] == "second query"
 
-    assert (
-        calls[0].kwargs["tenant_id"]
-        == TENANT_ID
-    )
+    assert calls[0].kwargs["tenant_id"] == TENANT_ID
 
-    assert (
-        calls[1].kwargs["tenant_id"]
-        == TENANT_ID
-    )
+    assert calls[1].kwargs["tenant_id"] == TENANT_ID
 
 
 @pytest.mark.asyncio
@@ -420,24 +300,14 @@ async def test_duplicate_content_is_removed():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="query one"
-                ),
-                DecomposedQuery(
-                    query="query two"
-                ),
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[
+            DecomposedQuery(query="query one"),
+            DecomposedQuery(query="query two"),
+        ]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            return_value=[0.1, 0.2]
-        )
-    )
+    service.embedding_provider.embed = AsyncMock(return_value=[0.1, 0.2])
 
     duplicate_one = make_hybrid_result(
         content="Same important content.",
@@ -451,60 +321,37 @@ async def test_duplicate_content_is_removed():
         rrf_score=0.8,
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            side_effect=[
-                [duplicate_one],
-                [duplicate_two],
-            ]
-        )
+    service.hybrid_search.search = AsyncMock(
+        side_effect=[
+            [duplicate_one],
+            [duplicate_two],
+        ]
     )
 
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The policy says this. [Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The policy says this. [Evidence 1]"))
 
     with patch(
         "app.rag.service.ContextBuilder.build",
         return_value="context",
     ):
-
         with patch(
             "app.rag.service.build_rag_prompt",
             return_value="prompt",
         ):
-
             await service.answer(
                 question="combined question",
                 tenant_id=TENANT_ID,
             )
 
-    rerank_call = (
-        service.reranker.rerank.await_args
-    )
+    rerank_call = service.reranker.rerank.await_args
 
-    evidence = (
-        rerank_call.kwargs["evidence"]
-    )
+    evidence = rerank_call.kwargs["evidence"]
 
     assert len(evidence) == 1
 
-    assert (
-        evidence[0].content
-        == "Same important content."
-    )
+    assert evidence[0].content == "Same important content."
 
 
 @pytest.mark.asyncio
@@ -512,21 +359,11 @@ async def test_different_documents_with_same_content_are_deduplicated():
 
     service = make_service()
 
-    service.query_decomposer.decompose = (
-        AsyncMock(
-            return_value=[
-                DecomposedQuery(
-                    query="test query"
-                )
-            ]
-        )
+    service.query_decomposer.decompose = AsyncMock(
+        return_value=[DecomposedQuery(query="test query")]
     )
 
-    service.embedding_provider.embed = (
-        AsyncMock(
-            return_value=[0.1, 0.2]
-        )
-    )
+    service.embedding_provider.embed = AsyncMock(return_value=[0.1, 0.2])
 
     first = make_hybrid_result(
         content="Same content",
@@ -540,54 +377,35 @@ async def test_different_documents_with_same_content_are_deduplicated():
         rrf_score=0.8,
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                first,
-                second,
-            ]
-        )
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            first,
+            second,
+        ]
     )
 
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Both documents contain this. "
-                "[Evidence 1] [Evidence 2]"
-            )
-        )
+    service.llm.generate = AsyncMock(
+        return_value=("Both documents contain this. [Evidence 1] [Evidence 2]")
     )
 
     with patch(
         "app.rag.service.ContextBuilder.build",
         return_value="context",
     ):
-
         with patch(
             "app.rag.service.build_rag_prompt",
             return_value="prompt",
-    ):
-
+        ):
             await service.answer(
                 question="test query",
                 tenant_id=TENANT_ID,
             )
 
-    rerank_call = (
-        service.reranker.rerank.await_args
-    )
+    rerank_call = service.reranker.rerank.await_args
 
-    evidence = (
-        rerank_call.kwargs["evidence"]
-    )
+    evidence = rerank_call.kwargs["evidence"]
 
     assert len(evidence) == 2
 
@@ -599,30 +417,26 @@ async def test_max_context_chunks_is_respected():
 
     service.max_context_chunks = 2
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                make_hybrid_result(
-                    content="First",
-                    chunk_index=0,
-                    rrf_score=0.9,
-                ),
-                make_hybrid_result(
-                    content="Second",
-                    chunk_index=1,
-                    rrf_score=0.8,
-                ),
-                make_hybrid_result(
-                    content="Third",
-                    chunk_index=2,
-                    rrf_score=0.7,
-                ),
-            ]
-        )
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            make_hybrid_result(
+                content="First",
+                chunk_index=0,
+                rrf_score=0.9,
+            ),
+            make_hybrid_result(
+                content="Second",
+                chunk_index=1,
+                rrf_score=0.8,
+            ),
+            make_hybrid_result(
+                content="Third",
+                chunk_index=2,
+                rrf_score=0.7,
+            ),
+        ]
     )
 
     await service.answer(
@@ -630,13 +444,9 @@ async def test_max_context_chunks_is_respected():
         tenant_id=TENANT_ID,
     )
 
-    rerank_call = (
-        service.reranker.rerank.await_args
-    )
+    rerank_call = service.reranker.rerank.await_args
 
-    evidence = (
-        rerank_call.kwargs["evidence"]
-    )
+    evidence = rerank_call.kwargs["evidence"]
 
     assert len(evidence) == 2
 
@@ -646,9 +456,7 @@ async def test_reranker_receives_original_question():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     await service.answer(
         question="Original user question",
@@ -657,14 +465,9 @@ async def test_reranker_receives_original_question():
 
     service.reranker.rerank.assert_awaited_once()
 
-    call = (
-        service.reranker.rerank.await_args
-    )
+    call = service.reranker.rerank.await_args
 
-    assert (
-        call.kwargs["query"]
-        == "Original user question"
-    )
+    assert call.kwargs["query"] == "Original user question"
 
 
 @pytest.mark.asyncio
@@ -674,23 +477,16 @@ async def test_reranker_top_k_is_respected():
 
     service.rerank_top_k = 4
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    call = (
-        service.reranker.rerank.await_args
-    )
+    call = service.reranker.rerank.await_args
 
-    assert (
-        call.kwargs["top_k"]
-        == 4
-    )
+    assert call.kwargs["top_k"] == 4
 
 
 @pytest.mark.asyncio
@@ -698,9 +494,7 @@ async def test_context_builder_receives_reranked_evidence():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     reranked = [
         make_reranked_evidence(
@@ -709,39 +503,24 @@ async def test_context_builder_receives_reranked_evidence():
         )
     ]
 
-    service.reranker.rerank = (
-        AsyncMock(
-            return_value=reranked
-        )
-    )
+    service.reranker.rerank = AsyncMock(return_value=reranked)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The answer is supported. "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The answer is supported. [Evidence 1]"))
 
     with patch(
         "app.rag.service.ContextBuilder.build",
         return_value="built context",
     ) as mock_builder:
-
         with patch(
             "app.rag.service.build_rag_prompt",
             return_value="built prompt",
         ):
-
             await service.answer(
                 question="test question",
                 tenant_id=TENANT_ID,
             )
 
-    mock_builder.assert_called_once_with(
-        reranked
-    )
+    mock_builder.assert_called_once_with(reranked)
 
 
 @pytest.mark.asyncio
@@ -749,52 +528,30 @@ async def test_reranker_empty_result_keeps_original_evidence():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.reranker.rerank = (
-        AsyncMock(
-            return_value=[]
-        )
-    )
+    service.reranker.rerank = AsyncMock(return_value=[])
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The answer is supported. "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The answer is supported. [Evidence 1]"))
 
     with patch(
         "app.rag.service.ContextBuilder.build",
         return_value="context",
     ) as mock_builder:
-
         with patch(
             "app.rag.service.build_rag_prompt",
             return_value="prompt",
         ):
-
             await service.answer(
                 question="test question",
                 tenant_id=TENANT_ID,
             )
 
-    context_evidence = (
-        mock_builder.call_args.args[0]
-    )
+    context_evidence = mock_builder.call_args.args[0]
 
-    assert len(
-        context_evidence
-    ) == 1
+    assert len(context_evidence) == 1
 
-    assert (
-        context_evidence[0].content
-        == "Important evidence."
-    )
+    assert context_evidence[0].content == "Important evidence."
 
 
 @pytest.mark.asyncio
@@ -802,29 +559,18 @@ async def test_llm_receives_built_prompt():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Supported answer. "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("Supported answer. [Evidence 1]"))
 
     with patch(
         "app.rag.service.ContextBuilder.build",
         return_value="BUILT CONTEXT",
     ):
-
         with patch(
             "app.rag.service.build_rag_prompt",
             return_value="BUILT PROMPT",
         ) as mock_prompt:
-
             await service.answer(
                 question="My question",
                 tenant_id=TENANT_ID,
@@ -835,9 +581,7 @@ async def test_llm_receives_built_prompt():
         context="BUILT CONTEXT",
     )
 
-    service.llm.generate.assert_awaited_once_with(
-        "BUILT PROMPT"
-    )
+    service.llm.generate.assert_awaited_once_with("BUILT PROMPT")
 
 
 @pytest.mark.asyncio
@@ -845,25 +589,16 @@ async def test_empty_llm_answer_returns_insufficient_evidence():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value="   "
-        )
-    )
+    service.llm.generate = AsyncMock(return_value="   ")
 
     answer, citations = await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
@@ -873,27 +608,16 @@ async def test_ungrounded_answer_returns_insufficient_evidence():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "This answer has no evidence citation."
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("This answer has no evidence citation."))
 
     answer, citations = await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
@@ -903,27 +627,16 @@ async def test_insufficient_evidence_answer_is_accepted():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                INSUFFICIENT_EVIDENCE_RESPONSE
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=(INSUFFICIENT_EVIDENCE_RESPONSE))
 
     answer, citations = await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
@@ -933,28 +646,16 @@ async def test_invalid_evidence_reference_returns_insufficient_evidence():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The answer is supported. "
-                "[Evidence 99]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The answer is supported. [Evidence 99]"))
 
     answer, citations = await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == INSUFFICIENT_EVIDENCE_RESPONSE
-    )
+    assert answer == INSUFFICIENT_EVIDENCE_RESPONSE
 
     assert citations == []
 
@@ -964,60 +665,30 @@ async def test_valid_evidence_reference_creates_citation():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The policy requires approval. "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The policy requires approval. [Evidence 1]"))
 
     answer, citations = await service.answer(
         question="What does the policy require?",
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        answer
-        == (
-            "The policy requires approval. "
-            "[Evidence 1]"
-        )
-    )
+    assert answer == ("The policy requires approval. [Evidence 1]")
 
     assert len(citations) == 1
 
     citation = citations[0]
 
-    assert (
-        citation.document_name
-        == "policy.pdf"
-    )
+    assert citation.document_name == "policy.pdf"
 
-    assert (
-        citation.page_number
-        == 3
-    )
+    assert citation.page_number == 3
 
-    assert (
-        citation.rrf_score
-        == 0.8
-    )
+    assert citation.rrf_score == 0.8
 
-    assert (
-        citation.vector_distance
-        == 0.1
-    )
+    assert citation.vector_distance == 0.1
 
-    assert (
-        citation.lexical_score
-        == 0.8
-    )
+    assert citation.lexical_score == 0.8
 
 
 @pytest.mark.asyncio
@@ -1025,47 +696,32 @@ async def test_multiple_evidence_references_create_multiple_citations():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
+    configure_basic_pipeline(service)
+
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            make_hybrid_result(
+                content="First evidence",
+                document_name="first.pdf",
+                chunk_index=0,
+                page_number=1,
+                rrf_score=0.9,
+            ),
+            make_hybrid_result(
+                content="Second evidence",
+                document_name="second.pdf",
+                chunk_index=1,
+                page_number=5,
+                rrf_score=0.8,
+            ),
+        ]
     )
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                make_hybrid_result(
-                    content="First evidence",
-                    document_name="first.pdf",
-                    chunk_index=0,
-                    page_number=1,
-                    rrf_score=0.9,
-                ),
-                make_hybrid_result(
-                    content="Second evidence",
-                    document_name="second.pdf",
-                    chunk_index=1,
-                    page_number=5,
-                    rrf_score=0.8,
-                ),
-            ]
-        )
-    )
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
 
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
-
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The first rule applies "
-                "[Evidence 1]. "
-                "The second rule also applies "
-                "[Evidence 2]."
-            )
+    service.llm.generate = AsyncMock(
+        return_value=(
+            "The first rule applies [Evidence 1]. The second rule also applies [Evidence 2]."
         )
     )
 
@@ -1076,10 +732,7 @@ async def test_multiple_evidence_references_create_multiple_citations():
 
     assert len(citations) == 2
 
-    document_names = {
-        citation.document_name
-        for citation in citations
-    }
+    document_names = {citation.document_name for citation in citations}
 
     assert document_names == {
         "first.pdf",
@@ -1092,19 +745,10 @@ async def test_duplicate_evidence_references_are_not_duplicated_in_citations():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The policy says this "
-                "[Evidence 1]. "
-                "It also confirms this "
-                "[Evidence 1]."
-            )
-        )
+    service.llm.generate = AsyncMock(
+        return_value=("The policy says this [Evidence 1]. It also confirms this [Evidence 1].")
     )
 
     answer, citations = await service.answer(
@@ -1112,10 +756,7 @@ async def test_duplicate_evidence_references_are_not_duplicated_in_citations():
         tenant_id=TENANT_ID,
     )
 
-    assert (
-        len(citations)
-        == 1
-    )
+    assert len(citations) == 1
 
 
 @pytest.mark.asyncio
@@ -1123,27 +764,16 @@ async def test_question_is_stripped_before_processing():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Supported answer. "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("Supported answer. [Evidence 1]"))
 
     await service.answer(
         question="   test question   ",
         tenant_id=TENANT_ID,
     )
 
-    service.query_decomposer.decompose.assert_awaited_once_with(
-        "test question"
-    )
+    service.query_decomposer.decompose.assert_awaited_once_with("test question")
 
 
 @pytest.mark.asyncio
@@ -1151,60 +781,34 @@ async def test_evidence_page_number_is_read_from_metadata():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                make_hybrid_result(
-                    content="Evidence content",
-                    document_name="test.pdf",
-                    page_number=42,
-                    chunk_index=7,
-                    rrf_score=0.9,
-                )
-            ]
-        )
-    )
-
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
-
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Supported answer [Evidence 1]"
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            make_hybrid_result(
+                content="Evidence content",
+                document_name="test.pdf",
+                page_number=42,
+                chunk_index=7,
+                rrf_score=0.9,
             )
-        )
+        ]
     )
+
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
+
+    service.llm.generate = AsyncMock(return_value=("Supported answer [Evidence 1]"))
 
     await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    evidence = (
-        service.reranker.rerank.await_args.kwargs[
-            "evidence"
-        ]
-    )
+    evidence = service.reranker.rerank.await_args.kwargs["evidence"]
 
-    assert (
-        evidence[0].page_number
-        == 42
-    )
+    assert evidence[0].page_number == 42
 
-    assert (
-        evidence[0].chunk_index
-        == 7
-    )
+    assert evidence[0].chunk_index == 7
 
 
 @pytest.mark.asyncio
@@ -1212,55 +816,32 @@ async def test_missing_page_metadata_becomes_none():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.hybrid_search.search = (
-        AsyncMock(
-            return_value=[
-                make_hybrid_result(
-                    content="Evidence content",
-                    document_name="test.txt",
-                    page_number=None,
-                    chunk_index=0,
-                    rrf_score=0.9,
-                )
-            ]
-        )
-    )
-
-    service.reranker.rerank = (
-        AsyncMock(
-            side_effect=lambda **kwargs: kwargs[
-                "evidence"
-            ]
-        )
-    )
-
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Supported answer [Evidence 1]"
+    service.hybrid_search.search = AsyncMock(
+        return_value=[
+            make_hybrid_result(
+                content="Evidence content",
+                document_name="test.txt",
+                page_number=None,
+                chunk_index=0,
+                rrf_score=0.9,
             )
-        )
+        ]
     )
+
+    service.reranker.rerank = AsyncMock(side_effect=lambda **kwargs: kwargs["evidence"])
+
+    service.llm.generate = AsyncMock(return_value=("Supported answer [Evidence 1]"))
 
     await service.answer(
         question="test question",
         tenant_id=TENANT_ID,
     )
 
-    evidence = (
-        service.reranker.rerank.await_args.kwargs[
-            "evidence"
-        ]
-    )
+    evidence = service.reranker.rerank.await_args.kwargs["evidence"]
 
-    assert (
-        evidence[0].page_number
-        is None
-    )
+    assert evidence[0].page_number is None
 
 
 @pytest.mark.asyncio
@@ -1268,9 +849,7 @@ async def test_final_citation_preserves_rerank_score():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     reranked = [
         make_reranked_evidence(
@@ -1282,20 +861,9 @@ async def test_final_citation_preserves_rerank_score():
         )
     ]
 
-    service.reranker.rerank = (
-        AsyncMock(
-            return_value=reranked
-        )
-    )
+    service.reranker.rerank = AsyncMock(return_value=reranked)
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "The answer is supported "
-                "[Evidence 1]"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(return_value=("The answer is supported [Evidence 1]"))
 
     answer, citations = await service.answer(
         question="test question",
@@ -1304,10 +872,7 @@ async def test_final_citation_preserves_rerank_score():
 
     assert len(citations) == 1
 
-    assert (
-        citations[0].rerank_score
-        == 0.97
-    )
+    assert citations[0].rerank_score == 0.97
 
 
 @pytest.mark.asyncio
@@ -1315,9 +880,7 @@ async def test_final_citation_deduplicates_same_document_and_content():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
     evidence_one = make_reranked_evidence(
         content="Same content.",
@@ -1339,22 +902,15 @@ async def test_final_citation_deduplicates_same_document_and_content():
         }
     )
 
-    service.reranker.rerank = (
-        AsyncMock(
-            return_value=[
-                evidence_one,
-                evidence_two,
-            ]
-        )
+    service.reranker.rerank = AsyncMock(
+        return_value=[
+            evidence_one,
+            evidence_two,
+        ]
     )
 
-    service.llm.generate = (
-        AsyncMock(
-            return_value=(
-                "Both references point to the same "
-                "content [Evidence 1] [Evidence 2]"
-            )
-        )
+    service.llm.generate = AsyncMock(
+        return_value=("Both references point to the same content [Evidence 1] [Evidence 2]")
     )
 
     answer, citations = await service.answer(
@@ -1364,15 +920,9 @@ async def test_final_citation_deduplicates_same_document_and_content():
 
     assert len(citations) == 1
 
-    assert (
-        citations[0].document_name
-        == "policy.pdf"
-    )
+    assert citations[0].document_name == "policy.pdf"
 
-    assert (
-        citations[0].page_number
-        == 1
-    )
+    assert citations[0].page_number == 1
 
 
 @pytest.mark.asyncio
@@ -1380,23 +930,14 @@ async def test_llm_exception_propagates():
 
     service = make_service()
 
-    configure_basic_pipeline(
-        service
-    )
+    configure_basic_pipeline(service)
 
-    service.llm.generate = (
-        AsyncMock(
-            side_effect=RuntimeError(
-                "Gemini unavailable"
-            )
-        )
-    )
+    service.llm.generate = AsyncMock(side_effect=RuntimeError("Gemini unavailable"))
 
     with pytest.raises(
         RuntimeError,
         match="Gemini unavailable",
     ):
-
         await service.answer(
             question="test question",
             tenant_id=TENANT_ID,

@@ -51,9 +51,7 @@ def _normalize_text(
     use the same cache entry.
     """
 
-    return " ".join(
-        text.strip().split()
-    )
+    return " ".join(text.strip().split())
 
 
 def _build_cache_key(
@@ -68,19 +66,11 @@ def _build_cache_key(
     accidentally reused after an embedding configuration change.
     """
 
-    normalized_text = _normalize_text(
-        text
-    )
+    normalized_text = _normalize_text(text)
 
-    raw_key = (
-        f"{model}:"
-        f"{dimension}:"
-        f"{normalized_text}"
-    )
+    raw_key = f"{model}:{dimension}:{normalized_text}"
 
-    return hashlib.sha256(
-        raw_key.encode("utf-8")
-    ).hexdigest()
+    return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
 
 
 def _get_cached_embedding(
@@ -97,10 +87,7 @@ def _get_cached_embedding(
 
     created_at, embedding = cached
 
-    if (
-        time.monotonic() - created_at
-        > _CACHE_TTL_SECONDS
-    ):
+    if time.monotonic() - created_at > _CACHE_TTL_SECONDS:
         _embedding_cache.pop(
             key,
             None,
@@ -108,9 +95,7 @@ def _get_cached_embedding(
         return None
 
     # LRU: mark this entry as recently used.
-    _embedding_cache.move_to_end(
-        key
-    )
+    _embedding_cache.move_to_end(key)
 
     return list(embedding)
 
@@ -128,43 +113,27 @@ def _cache_embedding(
         list(embedding),
     )
 
-    _embedding_cache.move_to_end(
-        key
-    )
+    _embedding_cache.move_to_end(key)
 
-    while (
-        len(_embedding_cache)
-        > _CACHE_MAX_SIZE
-    ):
-        _embedding_cache.popitem(
-            last=False
-        )
+    while len(_embedding_cache) > _CACHE_MAX_SIZE:
+        _embedding_cache.popitem(last=False)
 
 
-class GeminiEmbeddingProvider(
-    EmbeddingProvider
-):
-
+class GeminiEmbeddingProvider(EmbeddingProvider):
     def __init__(self) -> None:
 
         settings = get_settings()
 
         if not settings.gemini_api_key:
-            raise RuntimeError(
-                "Gemini API key is not configured."
-            )
+            raise RuntimeError("Gemini API key is not configured.")
 
         self.client = genai.Client(
             api_key=settings.gemini_api_key,
         )
 
-        self.model = (
-            settings.gemini_embedding_model
-        )
+        self.model = settings.gemini_embedding_model
 
-        self.dimension = (
-            settings.gemini_embedding_dimension
-        )
+        self.dimension = settings.gemini_embedding_dimension
 
     async def embed(
         self,
@@ -172,14 +141,9 @@ class GeminiEmbeddingProvider(
     ) -> list[float]:
 
         if not text or not text.strip():
-            raise ValueError(
-                "Cannot generate an embedding "
-                "for empty text."
-            )
+            raise ValueError("Cannot generate an embedding for empty text.")
 
-        normalized_text = _normalize_text(
-            text
-        )
+        normalized_text = _normalize_text(text)
 
         cache_key = _build_cache_key(
             model=self.model,
@@ -187,35 +151,27 @@ class GeminiEmbeddingProvider(
             text=normalized_text,
         )
 
-        cached_embedding = (
-            _get_cached_embedding(
-                cache_key
-            )
-        )
+        cached_embedding = _get_cached_embedding(cache_key)
 
         if cached_embedding is not None:
             return cached_embedding
 
-        result = (
-            await self.client.aio.models.embed_content(
-                model=self.model,
-                contents=normalized_text,
-                config=types.EmbedContentConfig(
-                    output_dimensionality=(
-                        self.dimension
-                    ),
-                ),
-            )
+        result = await self.client.aio.models.embed_content(
+            model=self.model,
+            contents=normalized_text,
+            config=types.EmbedContentConfig(
+                output_dimensionality=(self.dimension),
+            ),
         )
 
         if not result.embeddings:
-            raise RuntimeError(
-                "Gemini returned no embedding."
-            )
+            raise RuntimeError("Gemini returned no embedding.")
 
-        embedding = list(
-            result.embeddings[0].values
-        )
+        values = result.embeddings[0].values
+        if values is None:
+            raise RuntimeError("Gemini returned an embedding without values.")
+
+        embedding = list(values)
 
         if len(embedding) != self.dimension:
             raise RuntimeError(

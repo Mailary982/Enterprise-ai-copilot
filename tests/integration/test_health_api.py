@@ -21,16 +21,10 @@ class FakeDatabaseSession:
         should_fail: bool = False,
     ) -> None:
 
-        self.should_fail = (
-            should_fail
-        )
+        self.should_fail = should_fail
 
         if should_fail:
-            self.execute = AsyncMock(
-                side_effect=RuntimeError(
-                    "database unavailable"
-                )
-            )
+            self.execute = AsyncMock(side_effect=RuntimeError("database unavailable"))
         else:
             self.execute = AsyncMock()
 
@@ -42,26 +36,16 @@ def test_liveness_does_not_require_database():
     """
 
     async def database_must_not_be_called():
-        raise AssertionError(
-            "Liveness endpoint must not access database."
-        )
+        raise AssertionError("Liveness endpoint must not access database.")
         yield
 
-    app.dependency_overrides[
-        get_db
-    ] = database_must_not_be_called
+    app.dependency_overrides[get_db] = database_must_not_be_called
 
     try:
         with TestClient(app) as client:
+            response = client.get("/health/live")
 
-            response = client.get(
-                "/health/live"
-            )
-
-        assert (
-            response.status_code
-            == 200
-        )
+        assert response.status_code == 200
 
         assert response.json() == {
             "status": "ok",
@@ -85,21 +69,13 @@ def test_readiness_returns_200_when_database_is_available():
     async def override_get_db():
         yield fake_db
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
     try:
         with TestClient(app) as client:
+            response = client.get("/health/ready")
 
-            response = client.get(
-                "/health/ready"
-            )
-
-        assert (
-            response.status_code
-            == 200
-        )
+        assert response.status_code == 200
 
         assert response.json() == {
             "status": "ready",
@@ -120,39 +96,27 @@ def test_readiness_returns_503_when_database_is_unavailable():
     health check fails.
     """
 
-    fake_db = FakeDatabaseSession(
-        should_fail=True
-    )
+    fake_db = FakeDatabaseSession(should_fail=True)
 
     async def override_get_db():
         yield fake_db
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
     try:
         with TestClient(
             app,
             raise_server_exceptions=False,
         ) as client:
+            response = client.get("/health/ready")
 
-            response = client.get(
-                "/health/ready"
-            )
-
-        assert (
-            response.status_code
-            == 503
-        )
+        assert response.status_code == 503
 
         data = response.json()
 
         assert data["detail"] == {
             "status": "not_ready",
-            "reason": (
-                "database_unavailable"
-            ),
+            "reason": ("database_unavailable"),
         }
 
         fake_db.execute.assert_awaited_once()
@@ -176,29 +140,17 @@ def test_readiness_does_not_require_authentication():
         yield fake_db
 
     async def authentication_must_not_be_called():
-        raise AssertionError(
-            "Readiness must not require authentication."
-        )
+        raise AssertionError("Readiness must not require authentication.")
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
-    app.dependency_overrides[
-        get_current_user
-    ] = authentication_must_not_be_called
+    app.dependency_overrides[get_current_user] = authentication_must_not_be_called
 
     try:
         with TestClient(app) as client:
+            response = client.get("/health/ready")
 
-            response = client.get(
-                "/health/ready"
-            )
-
-        assert (
-            response.status_code
-            == 200
-        )
+        assert response.status_code == 200
 
         assert response.json() == {
             "status": "ready",
@@ -229,58 +181,25 @@ def test_health_endpoints_return_security_headers():
     async def override_get_db():
         yield fake_db
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
     try:
         with TestClient(app) as client:
+            live_response = client.get("/health/live")
 
-            live_response = client.get(
-                "/health/live"
-            )
+            ready_response = client.get("/health/ready")
 
-            ready_response = client.get(
-                "/health/ready"
-            )
+        assert live_response.status_code == 200
 
-        assert (
-            live_response.status_code
-            == 200
-        )
+        assert ready_response.status_code == 200
 
-        assert (
-            ready_response.status_code
-            == 200
-        )
+        assert live_response.headers.get("X-Content-Type-Options") == "nosniff"
 
-        assert (
-            live_response.headers.get(
-                "X-Content-Type-Options"
-            )
-            == "nosniff"
-        )
+        assert live_response.headers.get("X-Frame-Options") == "DENY"
 
-        assert (
-            live_response.headers.get(
-                "X-Frame-Options"
-            )
-            == "DENY"
-        )
+        assert ready_response.headers.get("X-Content-Type-Options") == "nosniff"
 
-        assert (
-            ready_response.headers.get(
-                "X-Content-Type-Options"
-            )
-            == "nosniff"
-        )
-
-        assert (
-            ready_response.headers.get(
-                "X-Frame-Options"
-            )
-            == "DENY"
-        )
+        assert ready_response.headers.get("X-Frame-Options") == "DENY"
 
     finally:
         app.dependency_overrides.pop(

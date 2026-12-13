@@ -1,7 +1,10 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import cast
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import ExceptionHandler
 
 from app.api.errors import (
     AppError,
@@ -51,16 +54,13 @@ configure_logging()
 @asynccontextmanager
 async def lifespan(
     app: FastAPI,
-):
+) -> AsyncIterator[None]:
     yield
 
 
 app = FastAPI(
     title="Enterprise AI Copilot",
-    description=(
-        "Enterprise AI Knowledge and "
-        "Operations Copilot"
-    ),
+    description=("Enterprise AI Knowledge and Operations Copilot"),
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -78,7 +78,7 @@ app.add_middleware(
 
 app.add_exception_handler(
     AppError,
-    app_error_handler,
+    cast(ExceptionHandler, app_error_handler),
 )
 
 app.add_exception_handler(
@@ -87,55 +87,29 @@ app.add_exception_handler(
 )
 
 
-app.add_middleware(
-    RequestSizeLimitMiddleware
-)
+app.add_middleware(RequestSizeLimitMiddleware)
 
-app.add_middleware(
-    SecurityHeadersMiddleware
-)
+app.add_middleware(SecurityHeadersMiddleware)
 
-app.add_middleware(
-    RequestLoggingMiddleware
-)
+app.add_middleware(RequestLoggingMiddleware)
 
-app.add_middleware(
-    RequestIDMiddleware
-)
+app.add_middleware(RequestIDMiddleware)
 
 
-app.include_router(
-    health_router
-)
+app.include_router(health_router)
 
-app.include_router(
-    auth_router
-)
+app.include_router(auth_router)
 
-app.include_router(
-    chat_router
-)
+app.include_router(chat_router)
 
-app.include_router(
-    documents_router
-)
+app.include_router(documents_router)
 
-app.include_router(
-    conversations_router
-)
+app.include_router(conversations_router)
 
-app.include_router(
-    feedback_router
-)
+app.include_router(feedback_router)
 
-app.include_router(
-    reports_router
-)
+app.include_router(reports_router)
 
-app.include_router(
-    approvals_router
-)
+app.include_router(approvals_router)
 
-app.include_router(
-    observability_router
-)
+app.include_router(observability_router)

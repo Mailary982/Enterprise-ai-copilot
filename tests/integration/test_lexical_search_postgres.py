@@ -20,21 +20,13 @@ from app.retrieval.lexical_search import (
     LexicalSearch,
 )
 
-TENANT_A = uuid.UUID(
-    "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-)
+TENANT_A = uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
 
-TENANT_B = uuid.UUID(
-    "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
-)
+TENANT_B = uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
 
-USER_A = uuid.UUID(
-    "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01"
-)
+USER_A = uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01")
 
-USER_B = uuid.UUID(
-    "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01"
-)
+USER_B = uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01")
 
 
 @pytest.fixture()
@@ -54,13 +46,10 @@ async def db_session() -> AsyncSession:
     )
 
     async with session_factory() as session:
-
         try:
-
             yield session
 
         finally:
-
             await session.rollback()
 
             await session.execute(
@@ -112,10 +101,7 @@ async def test_lexical_search_returns_matching_chunk(
         id=uuid.uuid4(),
         document_id=document.id,
         tenant_id=TENANT_A,
-        content=(
-            "Priority one incidents require an "
-            "immediate response from the support team."
-        ),
+        content=("Priority one incidents require an immediate response from the support team."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -131,9 +117,7 @@ async def test_lexical_search_returns_matching_chunk(
 
     await db_session.commit()
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="priority one incidents",
@@ -143,15 +127,9 @@ async def test_lexical_search_returns_matching_chunk(
 
     assert results
 
-    assert (
-        results[0].chunk.id
-        == chunk.id
-    )
+    assert results[0].chunk.id == chunk.id
 
-    assert (
-        results[0].document_name
-        == "support_policy.pdf"
-    )
+    assert results[0].document_name == "support_policy.pdf"
 
     assert results[0].score > 0
 
@@ -161,9 +139,7 @@ async def test_lexical_search_returns_empty_for_blank_query(
     db_session: AsyncSession,
 ) -> None:
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="   ",
@@ -209,10 +185,7 @@ async def test_lexical_search_enforces_tenant_isolation(
         id=uuid.uuid4(),
         document_id=tenant_a_document.id,
         tenant_id=TENANT_A,
-        content=(
-            "The company travel policy requires "
-            "manager approval."
-        ),
+        content=("The company travel policy requires manager approval."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -223,10 +196,7 @@ async def test_lexical_search_enforces_tenant_isolation(
         id=uuid.uuid4(),
         document_id=tenant_b_document.id,
         tenant_id=TENANT_B,
-        content=(
-            "The company travel policy contains "
-            "confidential information."
-        ),
+        content=("The company travel policy contains confidential information."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -244,9 +214,7 @@ async def test_lexical_search_enforces_tenant_isolation(
 
     await db_session.commit()
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="travel policy",
@@ -254,20 +222,11 @@ async def test_lexical_search_enforces_tenant_isolation(
         top_k=10,
     )
 
-    result_chunk_ids = {
-        result.chunk.id
-        for result in results
-    }
+    result_chunk_ids = {result.chunk.id for result in results}
 
-    assert (
-        tenant_a_chunk.id
-        in result_chunk_ids
-    )
+    assert tenant_a_chunk.id in result_chunk_ids
 
-    assert (
-        tenant_b_chunk.id
-        not in result_chunk_ids
-    )
+    assert tenant_b_chunk.id not in result_chunk_ids
 
 
 @pytest.mark.asyncio
@@ -305,10 +264,7 @@ async def test_lexical_search_ignores_non_indexed_documents(
         id=uuid.uuid4(),
         document_id=indexed_document.id,
         tenant_id=TENANT_A,
-        content=(
-            "The reimbursement policy applies "
-            "to all employees."
-        ),
+        content=("The reimbursement policy applies to all employees."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -319,10 +275,7 @@ async def test_lexical_search_ignores_non_indexed_documents(
         id=uuid.uuid4(),
         document_id=processing_document.id,
         tenant_id=TENANT_A,
-        content=(
-            "The reimbursement policy applies "
-            "to all employees."
-        ),
+        content=("The reimbursement policy applies to all employees."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -340,9 +293,7 @@ async def test_lexical_search_ignores_non_indexed_documents(
 
     await db_session.commit()
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="reimbursement policy",
@@ -350,20 +301,11 @@ async def test_lexical_search_ignores_non_indexed_documents(
         top_k=10,
     )
 
-    result_chunk_ids = {
-        result.chunk.id
-        for result in results
-    }
+    result_chunk_ids = {result.chunk.id for result in results}
 
-    assert (
-        indexed_chunk.id
-        in result_chunk_ids
-    )
+    assert indexed_chunk.id in result_chunk_ids
 
-    assert (
-        processing_chunk.id
-        not in result_chunk_ids
-    )
+    assert processing_chunk.id not in result_chunk_ids
 
 
 @pytest.mark.asyncio
@@ -388,9 +330,7 @@ async def test_lexical_search_orders_results_by_score(
         id=uuid.uuid4(),
         document_id=document.id,
         tenant_id=TENANT_A,
-        content=(
-            "Travel is discussed in this policy."
-        ),
+        content=("Travel is discussed in this policy."),
         chunk_metadata={
             "page_number": 1,
         },
@@ -422,9 +362,7 @@ async def test_lexical_search_orders_results_by_score(
 
     await db_session.commit()
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="travel policy",
@@ -434,15 +372,9 @@ async def test_lexical_search_orders_results_by_score(
 
     assert len(results) == 2
 
-    assert (
-        results[0].score
-        >= results[1].score
-    )
+    assert results[0].score >= results[1].score
 
-    assert (
-        results[0].chunk.id
-        == strong_chunk.id
-    )
+    assert results[0].chunk.id == strong_chunk.id
 
 
 @pytest.mark.asyncio
@@ -466,15 +398,11 @@ async def test_lexical_search_respects_top_k(
     chunks = []
 
     for index in range(5):
-
         chunk = DocumentChunk(
             id=uuid.uuid4(),
             document_id=document.id,
             tenant_id=TENANT_A,
-            content=(
-                f"Travel policy information "
-                f"for employee category {index}."
-            ),
+            content=(f"Travel policy information for employee category {index}."),
             chunk_metadata={
                 "page_number": index + 1,
             },
@@ -483,19 +411,13 @@ async def test_lexical_search_respects_top_k(
 
         chunks.append(chunk)
 
-    db_session.add(
-        document
-    )
+    db_session.add(document)
 
-    db_session.add_all(
-        chunks
-    )
+    db_session.add_all(chunks)
 
     await db_session.commit()
 
-    search = LexicalSearch(
-        db_session
-    )
+    search = LexicalSearch(db_session)
 
     results = await search.search(
         query="travel policy",

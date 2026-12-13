@@ -2,7 +2,6 @@ from app.rag.schemas import RetrievedEvidence
 
 
 class ContextBuilder:
-
     @staticmethod
     def build(
         evidence: list[RetrievedEvidence],
@@ -17,11 +16,7 @@ class ContextBuilder:
             evidence,
             start=1,
         ):
-            page = (
-                str(item.page_number)
-                if item.page_number is not None
-                else "Unknown"
-            )
+            page = str(item.page_number) if item.page_number is not None else "Unknown"
 
             sections.append(
                 "\n".join(

@@ -42,37 +42,24 @@ class EvaluationDatasetLoader:
         dataset_path = Path(path)
 
         if not dataset_path.exists():
-            raise EvaluationDatasetError(
-                f"Evaluation dataset does not exist: "
-                f"{dataset_path}"
-            )
+            raise EvaluationDatasetError(f"Evaluation dataset does not exist: {dataset_path}")
 
         if not dataset_path.is_file():
-            raise EvaluationDatasetError(
-                f"Evaluation dataset is not a file: "
-                f"{dataset_path}"
-            )
+            raise EvaluationDatasetError(f"Evaluation dataset is not a file: {dataset_path}")
 
         try:
-            raw_text = dataset_path.read_text(
-                encoding="utf-8"
-            )
+            raw_text = dataset_path.read_text(encoding="utf-8")
         except OSError as exc:
             raise EvaluationDatasetError(
-                f"Unable to read evaluation dataset: "
-                f"{dataset_path}"
+                f"Unable to read evaluation dataset: {dataset_path}"
             ) from exc
 
         try:
             data = json.loads(raw_text)
         except json.JSONDecodeError as exc:
-            raise EvaluationDatasetError(
-                "Evaluation dataset contains invalid JSON."
-            ) from exc
+            raise EvaluationDatasetError("Evaluation dataset contains invalid JSON.") from exc
 
-        return EvaluationDatasetLoader.from_dict(
-            data
-        )
+        return EvaluationDatasetLoader.from_dict(data)
 
     @staticmethod
     def from_dict(
@@ -80,17 +67,12 @@ class EvaluationDatasetLoader:
     ) -> list[EvaluationCase]:
 
         if not isinstance(data, dict):
-            raise EvaluationDatasetError(
-                "Evaluation dataset root must be an object."
-            )
+            raise EvaluationDatasetError("Evaluation dataset root must be an object.")
 
         raw_cases = data.get("cases")
 
         if not isinstance(raw_cases, list):
-            raise EvaluationDatasetError(
-                "Evaluation dataset must contain "
-                "a 'cases' list."
-            )
+            raise EvaluationDatasetError("Evaluation dataset must contain a 'cases' list.")
 
         cases: list[EvaluationCase] = []
 
@@ -100,24 +82,16 @@ class EvaluationDatasetLoader:
             raw_cases,
             start=1,
         ):
-
             if not isinstance(raw_case, dict):
-                raise EvaluationDatasetError(
-                    f"Case {index} must be an object."
-                )
+                raise EvaluationDatasetError(f"Case {index} must be an object.")
 
-            case = (
-                EvaluationDatasetLoader._parse_case(
-                    raw_case=raw_case,
-                    index=index,
-                )
+            case = EvaluationDatasetLoader._parse_case(
+                raw_case=raw_case,
+                index=index,
             )
 
             if case.case_id in seen_case_ids:
-                raise EvaluationDatasetError(
-                    f"Duplicate case_id: "
-                    f"{case.case_id}"
-                )
+                raise EvaluationDatasetError(f"Duplicate case_id: {case.case_id}")
 
             seen_case_ids.add(case.case_id)
 
@@ -134,74 +108,53 @@ class EvaluationDatasetLoader:
         case_id = raw_case.get("case_id")
 
         if not isinstance(case_id, str):
-            raise EvaluationDatasetError(
-                f"Case {index}: 'case_id' must be a string."
-            )
+            raise EvaluationDatasetError(f"Case {index}: 'case_id' must be a string.")
 
         case_id = case_id.strip()
 
         if not case_id:
-            raise EvaluationDatasetError(
-                f"Case {index}: 'case_id' cannot be empty."
-            )
+            raise EvaluationDatasetError(f"Case {index}: 'case_id' cannot be empty.")
 
         question = raw_case.get("question")
 
         if not isinstance(question, str):
-            raise EvaluationDatasetError(
-                f"Case {case_id}: "
-                f"'question' must be a string."
-            )
+            raise EvaluationDatasetError(f"Case {case_id}: 'question' must be a string.")
 
         question = question.strip()
 
         if not question:
-            raise EvaluationDatasetError(
-                f"Case {case_id}: "
-                f"'question' cannot be empty."
-            )
+            raise EvaluationDatasetError(f"Case {case_id}: 'question' cannot be empty.")
 
-        expected_chunk_ids = (
-            EvaluationDatasetLoader._parse_uuid_set(
-                raw_case.get(
-                    "expected_chunk_ids",
-                    [],
-                ),
-                field_name="expected_chunk_ids",
-                case_id=case_id,
-            )
+        expected_chunk_ids = EvaluationDatasetLoader._parse_uuid_set(
+            raw_case.get(
+                "expected_chunk_ids",
+                [],
+            ),
+            field_name="expected_chunk_ids",
+            case_id=case_id,
         )
 
-        expected_citations = (
-            EvaluationDatasetLoader._parse_uuid_set(
-                raw_case.get(
-                    "expected_citations",
-                    [],
-                ),
-                field_name="expected_citations",
-                case_id=case_id,
-            )
+        expected_citations = EvaluationDatasetLoader._parse_uuid_set(
+            raw_case.get(
+                "expected_citations",
+                [],
+            ),
+            field_name="expected_citations",
+            case_id=case_id,
         )
 
-        expected_answer = raw_case.get(
-            "expected_answer"
-        )
+        expected_answer = raw_case.get("expected_answer")
 
         if expected_answer is not None:
-
             if not isinstance(
                 expected_answer,
                 str,
             ):
                 raise EvaluationDatasetError(
-                    f"Case {case_id}: "
-                    f"'expected_answer' must be "
-                    f"a string or null."
+                    f"Case {case_id}: 'expected_answer' must be a string or null."
                 )
 
-            expected_answer = (
-                expected_answer.strip()
-            )
+            expected_answer = expected_answer.strip()
 
             if not expected_answer:
                 expected_answer = None
@@ -209,13 +162,9 @@ class EvaluationDatasetLoader:
         return EvaluationCase(
             case_id=case_id,
             question=question,
-            expected_chunk_ids=(
-                frozenset(expected_chunk_ids)
-            ),
+            expected_chunk_ids=(frozenset(expected_chunk_ids)),
             expected_answer=expected_answer,
-            expected_citations=(
-                frozenset(expected_citations)
-            ),
+            expected_citations=(frozenset(expected_citations)),
         )
 
     @staticmethod
@@ -226,31 +175,21 @@ class EvaluationDatasetLoader:
     ) -> set[uuid.UUID]:
 
         if not isinstance(value, list):
-            raise EvaluationDatasetError(
-                f"Case {case_id}: "
-                f"'{field_name}' must be a list."
-            )
+            raise EvaluationDatasetError(f"Case {case_id}: '{field_name}' must be a list.")
 
         parsed: set[uuid.UUID] = set()
 
         for item in value:
-
             if not isinstance(item, str):
                 raise EvaluationDatasetError(
-                    f"Case {case_id}: "
-                    f"'{field_name}' must contain "
-                    f"UUID strings."
+                    f"Case {case_id}: '{field_name}' must contain UUID strings."
                 )
 
             try:
-                parsed.add(
-                    uuid.UUID(item)
-                )
+                parsed.add(uuid.UUID(item))
             except ValueError as exc:
                 raise EvaluationDatasetError(
-                    f"Case {case_id}: "
-                    f"invalid UUID in "
-                    f"'{field_name}': {item}"
+                    f"Case {case_id}: invalid UUID in '{field_name}': {item}"
                 ) from exc
 
         return parsed

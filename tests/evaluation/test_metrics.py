@@ -11,9 +11,7 @@ from app.evaluation.metrics import (
 
 
 def make_id(value: int) -> uuid.UUID:
-    return uuid.UUID(
-        f"00000000-0000-0000-0000-{value:012d}"
-    )
+    return uuid.UUID(f"00000000-0000-0000-0000-{value:012d}")
 
 
 def test_recall_at_k():
@@ -98,9 +96,7 @@ def test_reciprocal_rank_first_result():
                 first,
                 second,
             ],
-            expected_chunk_ids=frozenset(
-                {first}
-            ),
+            expected_chunk_ids=frozenset({first}),
         )
         == 1.0
     )
@@ -117,9 +113,7 @@ def test_reciprocal_rank_second_result():
                 first,
                 second,
             ],
-            expected_chunk_ids=frozenset(
-                {second}
-            ),
+            expected_chunk_ids=frozenset({second}),
         )
         == 0.5
     )
@@ -135,9 +129,7 @@ def test_reciprocal_rank_returns_zero_when_not_found():
             retrieved_chunk_ids=[
                 first,
             ],
-            expected_chunk_ids=frozenset(
-                {second}
-            ),
+            expected_chunk_ids=frozenset({second}),
         )
         == 0.0
     )
@@ -197,9 +189,7 @@ def test_complete_retrieval_metrics():
             first,
             second,
         ],
-        expected_chunk_ids=frozenset(
-            {second}
-        ),
+        expected_chunk_ids=frozenset({second}),
         k=2,
     )
 

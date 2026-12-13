@@ -12,21 +12,15 @@ from app.observability.tracing import (
     set_current_trace_id,
 )
 
-logger = logging.getLogger(
-    "enterprise_ai_copilot.http"
-)
+logger = logging.getLogger("enterprise_ai_copilot.http")
 
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
-MAX_REQUEST_BODY_BYTES = (
-    10 * 1024 * 1024
-)
+MAX_REQUEST_BODY_BYTES = 10 * 1024 * 1024
 
 
-class RequestIDMiddleware(
-    BaseHTTPMiddleware
-):
+class RequestIDMiddleware(BaseHTTPMiddleware):
     """
     Adds a unique request ID to every response.
 
@@ -40,37 +34,25 @@ class RequestIDMiddleware(
         call_next: RequestResponseEndpoint,
     ) -> Response:
 
-        request_id = request.headers.get(
-            REQUEST_ID_HEADER
-        )
+        request_id = request.headers.get(REQUEST_ID_HEADER)
 
         if not request_id:
-            request_id = str(
-                uuid.uuid4()
-            )
+            request_id = str(uuid.uuid4())
 
-        request.state.request_id = (
-            request_id
-        )
+        request.state.request_id = request_id
 
         token = set_current_trace_id(request_id)
         try:
-            response = await call_next(
-                request
-            )
+            response = await call_next(request)
         finally:
             reset_current_trace_id(token)
 
-        response.headers[
-            REQUEST_ID_HEADER
-        ] = request_id
+        response.headers[REQUEST_ID_HEADER] = request_id
 
         return response
 
 
-class SecurityHeadersMiddleware(
-    BaseHTTPMiddleware
-):
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """
     Adds baseline HTTP security headers.
     """
@@ -81,37 +63,20 @@ class SecurityHeadersMiddleware(
         call_next: RequestResponseEndpoint,
     ) -> Response:
 
-        response = await call_next(
-            request
-        )
+        response = await call_next(request)
 
-        response.headers[
-            "X-Content-Type-Options"
-        ] = "nosniff"
+        response.headers["X-Content-Type-Options"] = "nosniff"
 
-        response.headers[
-            "X-Frame-Options"
-        ] = "DENY"
+        response.headers["X-Frame-Options"] = "DENY"
 
-        response.headers[
-            "Referrer-Policy"
-        ] = (
-            "strict-origin-when-cross-origin"
-        )
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
-        response.headers[
-            "Permissions-Policy"
-        ] = (
-            "camera=(), microphone=(), "
-            "geolocation=()"
-        )
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
 
         return response
 
 
-class RequestSizeLimitMiddleware(
-    BaseHTTPMiddleware
-):
+class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
     """
     Rejects requests whose declared body
     size exceeds the maximum.
@@ -126,48 +91,27 @@ class RequestSizeLimitMiddleware(
         call_next: RequestResponseEndpoint,
     ) -> Response:
 
-        content_length = (
-            request.headers.get(
-                "content-length"
-            )
-        )
+        content_length = request.headers.get("content-length")
 
         if content_length is not None:
-
             try:
-
-                content_length_bytes = int(
-                    content_length
-                )
+                content_length_bytes = int(content_length)
 
             except ValueError:
-
                 return JSONResponse(
                     status_code=400,
                     content={
                         "error": {
-                            "code": (
-                                "invalid_content_length"
-                            ),
-                            "message": (
-                                "Invalid "
-                                "Content-Length "
-                                "header."
-                            ),
+                            "code": ("invalid_content_length"),
+                            "message": ("Invalid Content-Length header."),
                         }
                     },
                 )
 
-            if (
-                content_length_bytes
-                > MAX_REQUEST_BODY_BYTES
-            ):
-
-                request_id = (
-                    request.headers.get(
-                        REQUEST_ID_HEADER,
-                        "-",
-                    )
+            if content_length_bytes > MAX_REQUEST_BODY_BYTES:
+                request_id = request.headers.get(
+                    REQUEST_ID_HEADER,
+                    "-",
                 )
 
                 logger.warning(
@@ -183,21 +127,11 @@ class RequestSizeLimitMiddleware(
                     content_length_bytes,
                     request_id,
                     extra={
-                        "event": (
-                            "request_rejected"
-                        ),
-                        "reason": (
-                            "request_too_large"
-                        ),
-                        "http_method": (
-                            request.method
-                        ),
-                        "http_path": (
-                            request.url.path
-                        ),
-                        "content_length": (
-                            content_length_bytes
-                        ),
+                        "event": ("request_rejected"),
+                        "reason": ("request_too_large"),
+                        "http_method": (request.method),
+                        "http_path": (request.url.path),
+                        "content_length": (content_length_bytes),
                         "request_id": request_id,
                     },
                 )
@@ -206,26 +140,16 @@ class RequestSizeLimitMiddleware(
                     status_code=413,
                     content={
                         "error": {
-                            "code": (
-                                "request_too_large"
-                            ),
-                            "message": (
-                                "Request body "
-                                "exceeds the maximum "
-                                "allowed size."
-                            ),
+                            "code": ("request_too_large"),
+                            "message": ("Request body exceeds the maximum allowed size."),
                         }
                     },
                 )
 
-        return await call_next(
-            request
-        )
+        return await call_next(request)
 
 
-class RequestLoggingMiddleware(
-    BaseHTTPMiddleware
-):
+class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """
     Logs HTTP request metadata.
 
@@ -249,29 +173,17 @@ class RequestLoggingMiddleware(
         )
 
         if request_id is None:
+            request_id = str(uuid.uuid4())
 
-            request_id = str(
-                uuid.uuid4()
-            )
-
-            request.state.request_id = (
-                request_id
-            )
+            request.state.request_id = request_id
 
         start_time = time.perf_counter()
 
         try:
-
-            response = await call_next(
-                request
-            )
+            response = await call_next(request)
 
         except Exception:
-
-            duration_ms = (
-                time.perf_counter()
-                - start_time
-            ) * 1000
+            duration_ms = (time.perf_counter() - start_time) * 1000
 
             get_metrics_registry().record_http_request(
                 status_code=500,
@@ -279,24 +191,15 @@ class RequestLoggingMiddleware(
             )
 
             logger.exception(
-                (
-                    "request_failed "
-                    "method=%s path=%s "
-                    "duration_ms=%.2f "
-                    "request_id=%s"
-                ),
+                ("request_failed method=%s path=%s duration_ms=%.2f request_id=%s"),
                 request.method,
                 request.url.path,
                 duration_ms,
                 request_id,
                 extra={
                     "event": "request_failed",
-                    "http_method": (
-                        request.method
-                    ),
-                    "http_path": (
-                        request.url.path
-                    ),
+                    "http_method": (request.method),
+                    "http_path": (request.url.path),
                     "duration_ms": (
                         round(
                             duration_ms,
@@ -309,10 +212,7 @@ class RequestLoggingMiddleware(
 
             raise
 
-        duration_ms = (
-            time.perf_counter()
-            - start_time
-        ) * 1000
+        duration_ms = (time.perf_counter() - start_time) * 1000
 
         get_metrics_registry().record_http_request(
             status_code=response.status_code,
@@ -320,13 +220,7 @@ class RequestLoggingMiddleware(
         )
 
         logger.info(
-            (
-                "request_completed "
-                "method=%s path=%s "
-                "status=%d "
-                "duration_ms=%.2f "
-                "request_id=%s"
-            ),
+            ("request_completed method=%s path=%s status=%d duration_ms=%.2f request_id=%s"),
             request.method,
             request.url.path,
             response.status_code,
@@ -334,15 +228,9 @@ class RequestLoggingMiddleware(
             request_id,
             extra={
                 "event": "request_completed",
-                "http_method": (
-                    request.method
-                ),
-                "http_path": (
-                    request.url.path
-                ),
-                "http_status": (
-                    response.status_code
-                ),
+                "http_method": (request.method),
+                "http_path": (request.url.path),
+                "http_status": (response.status_code),
                 "duration_ms": (
                     round(
                         duration_ms,

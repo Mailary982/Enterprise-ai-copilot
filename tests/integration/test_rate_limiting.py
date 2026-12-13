@@ -14,13 +14,9 @@ from app.auth.schemas import AuthenticatedUser
 from app.db.session import get_db
 from app.main import app
 
-TEST_TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TEST_TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
-TEST_USER_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000002"
-)
+TEST_USER_ID = uuid.UUID("00000000-0000-0000-0000-000000000002")
 
 
 class FakeAsyncSession:
@@ -86,13 +82,9 @@ def client() -> TestClient:
     overrides have been registered.
     """
 
-    app.dependency_overrides[
-        get_db
-    ] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
 
-    app.dependency_overrides[
-        get_current_user
-    ] = authenticated_user
+    app.dependency_overrides[get_current_user] = authenticated_user
 
     AUTH_RATE_LIMITER.reset()
     CHAT_RATE_LIMITER.reset()
@@ -137,14 +129,11 @@ def test_auth_rate_limit_returns_429(
         "app.auth.routes.authenticate_user",
         new_callable=AsyncMock,
     ) as mock_authenticate:
-
         mock_authenticate.return_value = fake_user
 
         # Requests within the configured limit
         # should reach the authentication service.
-        for _ in range(
-            AUTH_RATE_LIMITER.max_requests
-        ):
+        for _ in range(AUTH_RATE_LIMITER.max_requests):
             response = client.post(
                 "/auth/login",
                 json={
@@ -153,17 +142,11 @@ def test_auth_rate_limit_returns_429(
                 },
             )
 
-            assert (
-                response.status_code
-                != 429
-            )
+            assert response.status_code != 429
 
         # Authentication should have been called
         # for every request that passed the limiter.
-        assert (
-            mock_authenticate.await_count
-            == AUTH_RATE_LIMITER.max_requests
-        )
+        assert mock_authenticate.await_count == AUTH_RATE_LIMITER.max_requests
 
         # This request exceeds the configured limit.
         blocked_response = client.post(
@@ -174,24 +157,13 @@ def test_auth_rate_limit_returns_429(
             },
         )
 
-        assert (
-            blocked_response.status_code
-            == 429
-        )
+        assert blocked_response.status_code == 429
 
-        assert (
-            blocked_response.headers.get(
-                "Retry-After"
-            )
-            is not None
-        )
+        assert blocked_response.headers.get("Retry-After") is not None
 
         # The rate limiter must prevent this request
         # from reaching authentication.
-        assert (
-            mock_authenticate.await_count
-            == AUTH_RATE_LIMITER.max_requests
-        )
+        assert mock_authenticate.await_count == AUTH_RATE_LIMITER.max_requests
 
     AUTH_RATE_LIMITER.reset()
 
@@ -211,13 +183,8 @@ def test_chat_rate_limit_returns_429(
 
     CHAT_RATE_LIMITER.reset()
 
-    with patch(
-        "app.api.routes.chat.RAGService"
-    ) as mock_service_class:
-
-        mock_service = (
-            mock_service_class.return_value
-        )
+    with patch("app.api.routes.chat.RAGService") as mock_service_class:
+        mock_service = mock_service_class.return_value
 
         mock_service.answer = AsyncMock(
             return_value=(
@@ -227,9 +194,7 @@ def test_chat_rate_limit_returns_429(
         )
 
         # /chat expects question as a query parameter.
-        for _ in range(
-            CHAT_RATE_LIMITER.max_requests
-        ):
+        for _ in range(CHAT_RATE_LIMITER.max_requests):
             response = client.post(
                 "/chat",
                 params={
@@ -237,15 +202,9 @@ def test_chat_rate_limit_returns_429(
                 },
             )
 
-            assert (
-                response.status_code
-                != 429
-            )
+            assert response.status_code != 429
 
-        assert (
-            mock_service.answer.await_count
-            == CHAT_RATE_LIMITER.max_requests
-        )
+        assert mock_service.answer.await_count == CHAT_RATE_LIMITER.max_requests
 
         # Next request must be blocked.
         blocked_response = client.post(
@@ -255,24 +214,13 @@ def test_chat_rate_limit_returns_429(
             },
         )
 
-        assert (
-            blocked_response.status_code
-            == 429
-        )
+        assert blocked_response.status_code == 429
 
-        assert (
-            blocked_response.headers.get(
-                "Retry-After"
-            )
-            is not None
-        )
+        assert blocked_response.headers.get("Retry-After") is not None
 
         # RAGService must not be called for the
         # request rejected by the rate limiter.
-        assert (
-            mock_service.answer.await_count
-            == CHAT_RATE_LIMITER.max_requests
-        )
+        assert mock_service.answer.await_count == CHAT_RATE_LIMITER.max_requests
 
     CHAT_RATE_LIMITER.reset()
 
@@ -287,13 +235,8 @@ def test_rate_limit_is_resettable(
 
     CHAT_RATE_LIMITER.reset()
 
-    with patch(
-        "app.api.routes.chat.RAGService"
-    ) as mock_service_class:
-
-        mock_service = (
-            mock_service_class.return_value
-        )
+    with patch("app.api.routes.chat.RAGService") as mock_service_class:
+        mock_service = mock_service_class.return_value
 
         mock_service.answer = AsyncMock(
             return_value=(
@@ -303,9 +246,7 @@ def test_rate_limit_is_resettable(
         )
 
         # Consume the configured limit.
-        for _ in range(
-            CHAT_RATE_LIMITER.max_requests
-        ):
+        for _ in range(CHAT_RATE_LIMITER.max_requests):
             response = client.post(
                 "/chat",
                 params={
@@ -313,10 +254,7 @@ def test_rate_limit_is_resettable(
                 },
             )
 
-            assert (
-                response.status_code
-                != 429
-            )
+            assert response.status_code != 429
 
         # The next request should be blocked.
         blocked_response = client.post(
@@ -326,21 +264,11 @@ def test_rate_limit_is_resettable(
             },
         )
 
-        assert (
-            blocked_response.status_code
-            == 429
-        )
+        assert blocked_response.status_code == 429
 
-        assert (
-            blocked_response.headers.get(
-                "Retry-After"
-            )
-            is not None
-        )
+        assert blocked_response.headers.get("Retry-After") is not None
 
-        calls_before_reset = (
-            mock_service.answer.await_count
-        )
+        calls_before_reset = mock_service.answer.await_count
 
         # Reset the limiter.
         CHAT_RATE_LIMITER.reset()
@@ -353,14 +281,8 @@ def test_rate_limit_is_resettable(
             },
         )
 
-        assert (
-            allowed_response.status_code
-            != 429
-        )
+        assert allowed_response.status_code != 429
 
-        assert (
-            mock_service.answer.await_count
-            == calls_before_reset + 1
-        )
+        assert mock_service.answer.await_count == calls_before_reset + 1
 
     CHAT_RATE_LIMITER.reset()

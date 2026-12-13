@@ -33,9 +33,7 @@ router = APIRouter(
 @router.post(
     "/login",
     response_model=TokenResponse,
-    dependencies=[
-        Depends(check_auth_rate_limit)
-    ],
+    dependencies=[Depends(check_auth_rate_limit)],
 )
 async def login(
     request: LoginRequest,
@@ -43,7 +41,6 @@ async def login(
 ) -> TokenResponse:
 
     try:
-
         user = await authenticate_user(
             session=db,
             email=request.email,
@@ -51,17 +48,10 @@ async def login(
         )
 
     except InvalidCredentialsError as exc:
-
         raise HTTPException(
-            status_code=(
-                status.HTTP_401_UNAUTHORIZED
-            ),
-            detail=(
-                "Invalid email or password."
-            ),
-            headers={
-                "WWW-Authenticate": "Bearer"
-            },
+            status_code=(status.HTTP_401_UNAUTHORIZED),
+            detail=("Invalid email or password."),
+            headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
     access_token = create_access_token(
@@ -78,9 +68,7 @@ async def login(
 @router.post(
     "/session",
     response_model=SessionResponse,
-    dependencies=[
-        Depends(check_auth_rate_limit)
-    ],
+    dependencies=[Depends(check_auth_rate_limit)],
 )
 async def create_session(
     request: LoginRequest,

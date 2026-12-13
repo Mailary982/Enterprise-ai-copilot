@@ -95,9 +95,7 @@ async def unexpected_error_handler(
         content={
             "error": {
                 "code": "internal_server_error",
-                "message": (
-                    "An unexpected error occurred."
-                ),
+                "message": ("An unexpected error occurred."),
             }
         },
     )

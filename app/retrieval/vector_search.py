@@ -30,7 +30,6 @@ class VectorSearchResult:
 
 
 class VectorSearch:
-
     def __init__(
         self,
         session: AsyncSession,
@@ -40,9 +39,7 @@ class VectorSearch:
 
         settings = get_settings()
 
-        self.max_cosine_distance = (
-            settings.rag_max_cosine_distance
-        )
+        self.max_cosine_distance = settings.rag_max_cosine_distance
 
     async def search(
         self,
@@ -51,11 +48,7 @@ class VectorSearch:
         top_k: int,
     ) -> list[VectorSearchResult]:
 
-        distance = (
-            DocumentChunk.embedding.cosine_distance(
-                query_embedding
-            )
-        )
+        distance = DocumentChunk.embedding.cosine_distance(query_embedding)
 
         query = (
             select(
@@ -65,27 +58,20 @@ class VectorSearch:
             )
             .join(
                 Document,
-                Document.id
-                == DocumentChunk.document_id,
+                Document.id == DocumentChunk.document_id,
             )
             .where(
                 DocumentChunk.tenant_id == tenant_id,
                 Document.tenant_id == tenant_id,
-                Document.status
-                == DocumentStatus.INDEXED,
+                Document.status == DocumentStatus.INDEXED,
                 DocumentChunk.embedding.is_not(None),
-                distance
-                <= self.max_cosine_distance,
+                distance <= self.max_cosine_distance,
             )
-            .order_by(
-                distance.asc()
-            )
+            .order_by(distance.asc())
             .limit(top_k)
         )
 
-        result = await self.session.execute(
-            query
-        )
+        result = await self.session.execute(query)
 
         rows = result.all()
 

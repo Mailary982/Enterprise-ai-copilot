@@ -15,24 +15,16 @@ from app.rag.schemas import (
     RetrievedEvidence,
 )
 
-TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
-CHUNK_1 = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+CHUNK_1 = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
-CHUNK_2 = uuid.UUID(
-    "00000000-0000-0000-0000-000000000002"
-)
+CHUNK_2 = uuid.UUID("00000000-0000-0000-0000-000000000002")
 
 
 class FakeReranker:
     def __init__(self) -> None:
-        self.calls: list[
-            tuple[str, int, int]
-        ] = []
+        self.calls: list[tuple[str, int, int]] = []
 
     async def rerank(
         self,
@@ -56,9 +48,7 @@ class FakeRAGService:
     def __init__(self) -> None:
         self.reranker = FakeReranker()
 
-        self.answer_calls: list[
-            tuple[str, uuid.UUID]
-        ] = []
+        self.answer_calls: list[tuple[str, uuid.UUID]] = []
 
         self.evidence = [
             RetrievedEvidence(
@@ -139,12 +129,8 @@ async def test_adapter_executes_real_rag_answer_path():
     case = EvaluationCase(
         case_id="case_001",
         question="What is the policy?",
-        expected_chunk_ids=frozenset(
-            {CHUNK_1}
-        ),
-        expected_citations=frozenset(
-            {CHUNK_1}
-        ),
+        expected_chunk_ids=frozenset({CHUNK_1}),
+        expected_citations=frozenset({CHUNK_1}),
     )
 
     observation = await adapter(case)
@@ -181,12 +167,8 @@ async def test_adapter_restores_original_reranker():
     case = EvaluationCase(
         case_id="case_002",
         question="Question",
-        expected_chunk_ids=frozenset(
-            {CHUNK_1}
-        ),
-        expected_citations=frozenset(
-            {CHUNK_1}
-        ),
+        expected_chunk_ids=frozenset({CHUNK_1}),
+        expected_citations=frozenset({CHUNK_1}),
     )
 
     await adapter(case)
@@ -204,9 +186,7 @@ async def test_adapter_restores_reranker_when_answer_fails():
             tenant_id: uuid.UUID,
         ) -> tuple[str, list[Citation]]:
 
-            raise RuntimeError(
-                "Simulated RAG failure"
-            )
+            raise RuntimeError("Simulated RAG failure")
 
     service = FailingRAGService()
 

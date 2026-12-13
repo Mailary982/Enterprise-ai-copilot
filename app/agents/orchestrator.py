@@ -439,9 +439,7 @@ class CopilotOrchestrator:
                 )
                 approval_status = "pending_approval"
                 approval_request_id = (
-                    str(notif_res.approval_request_id)
-                    if notif_res.approval_request_id
-                    else None
+                    str(notif_res.approval_request_id) if notif_res.approval_request_id else None
                 )
                 direct_answer = (
                     f"Human approval is required before sending external notifications. "

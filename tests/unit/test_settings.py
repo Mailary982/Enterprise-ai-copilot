@@ -15,10 +15,7 @@ def make_settings(**overrides) -> Settings:
     values = {
         "database_url": "postgresql://test",
         "gemini_api_key": "test-key",
-        "jwt_secret_key": (
-            "test-secret-key-that-is-long-enough-"
-            "for-development-testing"
-        ),
+        "jwt_secret_key": ("test-secret-key-that-is-long-enough-for-development-testing"),
     }
 
     values.update(overrides)
@@ -132,10 +129,7 @@ def test_valid_jwt_algorithms_are_accepted() -> None:
             jwt_algorithm=algorithm,
         )
 
-        assert (
-            settings.jwt_algorithm
-            == algorithm
-        )
+        assert settings.jwt_algorithm == algorithm
 
 
 def test_short_jwt_secret_is_rejected() -> None:
@@ -188,9 +182,7 @@ def test_production_debug_mode_is_rejected() -> None:
         app_env="production",
         debug=True,
         jwt_secret_key=(
-            "production-secret-key-that-is-"
-            "definitely-long-enough-for-testing-"
-            "1234567890"
+            "production-secret-key-that-is-definitely-long-enough-for-testing-1234567890"
         ),
     )
 
@@ -198,9 +190,7 @@ def test_production_debug_mode_is_rejected() -> None:
         ValueError,
         match="DEBUG must be false in production",
     ):
-        Settings.validate_production_config(
-            settings
-        )
+        Settings.validate_production_config(settings)
 
 
 def test_production_requires_longer_jwt_secret() -> None:
@@ -208,18 +198,14 @@ def test_production_requires_longer_jwt_secret() -> None:
     settings = make_settings(
         app_env="production",
         debug=False,
-        jwt_secret_key=(
-            "development-secret-that-is-long-enough"
-        ),
+        jwt_secret_key=("development-secret-that-is-long-enough"),
     )
 
     with pytest.raises(
         ValueError,
         match="JWT_SECRET_KEY must contain at least",
     ):
-        Settings.validate_production_config(
-            settings
-        )
+        Settings.validate_production_config(settings)
 
 
 def test_production_debug_log_level_is_rejected() -> None:
@@ -229,9 +215,7 @@ def test_production_debug_log_level_is_rejected() -> None:
         debug=False,
         log_level="DEBUG",
         jwt_secret_key=(
-            "production-secret-key-that-is-"
-            "definitely-long-enough-for-testing-"
-            "1234567890"
+            "production-secret-key-that-is-definitely-long-enough-for-testing-1234567890"
         ),
     )
 
@@ -239,9 +223,7 @@ def test_production_debug_log_level_is_rejected() -> None:
         ValueError,
         match="LOG_LEVEL=DEBUG is not allowed",
     ):
-        Settings.validate_production_config(
-            settings
-        )
+        Settings.validate_production_config(settings)
 
 
 def test_valid_production_configuration() -> None:
@@ -251,17 +233,11 @@ def test_valid_production_configuration() -> None:
         debug=False,
         log_level="INFO",
         jwt_secret_key=(
-            "production-secret-key-that-is-"
-            "definitely-long-enough-for-testing-"
-            "1234567890"
+            "production-secret-key-that-is-definitely-long-enough-for-testing-1234567890"
         ),
     )
 
-    validated = (
-        Settings.validate_production_config(
-            settings
-        )
-    )
+    validated = Settings.validate_production_config(settings)
 
     assert validated is settings
 

@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -42,7 +43,7 @@ class DocumentChunk(Base):
         nullable=False,
     )
 
-    chunk_metadata: Mapped[dict] = mapped_column(
+    chunk_metadata: Mapped[dict[str, Any]] = mapped_column(
         "metadata",
         JSONB,
         nullable=False,

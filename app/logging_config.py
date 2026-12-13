@@ -65,7 +65,6 @@ class JSONFormatter(logging.Formatter):
         # Include application-defined structured fields.
         extra_fields: dict[str, object] = {}
         for key, value in record.__dict__.items():
-
             if key.startswith("_"):
                 continue
 
@@ -92,11 +91,7 @@ class JSONFormatter(logging.Formatter):
         payload.update(redact_mapping(extra_fields))
 
         if record.exc_info is not None:
-            payload["exception"] = redact_sensitive_text(
-                self.formatException(
-                    record.exc_info
-                )
-            )
+            payload["exception"] = redact_sensitive_text(self.formatException(record.exc_info))
 
         return json.dumps(
             payload,
@@ -120,22 +115,14 @@ def configure_logging() -> None:
         logging.INFO,
     )
 
-    handler = logging.StreamHandler(
-        sys.stdout
-    )
+    handler = logging.StreamHandler(sys.stdout)
 
-    handler.setFormatter(
-        JSONFormatter()
-    )
+    handler.setFormatter(JSONFormatter())
 
     root_logger = logging.getLogger()
 
     root_logger.handlers.clear()
 
-    root_logger.setLevel(
-        log_level
-    )
+    root_logger.setLevel(log_level)
 
-    root_logger.addHandler(
-        handler
-    )
+    root_logger.addHandler(handler)

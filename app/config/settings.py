@@ -8,14 +8,9 @@ from pydantic_settings import (
 
 
 class Settings(BaseSettings):
+    app_name: str = "enterprise-ai-copilot"
 
-    app_name: str = (
-        "enterprise-ai-copilot"
-    )
-
-    app_env: str = (
-        "development"
-    )
+    app_env: str = "development"
 
     debug: bool = True
 
@@ -57,13 +52,9 @@ class Settings(BaseSettings):
 
     gemini_api_key: str
 
-    gemini_model: str = (
-        "gemini-3.6-flash"
-    )
+    gemini_model: str = "gemini-3.6-flash"
 
-    gemini_embedding_model: str = (
-        "gemini-embedding-001"
-    )
+    gemini_embedding_model: str = "gemini-embedding-001"
 
     gemini_embedding_dimension: int = Field(
         default=768,
@@ -233,9 +224,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value:
-            raise ValueError(
-                "APP_NAME must not be empty."
-            )
+            raise ValueError("APP_NAME must not be empty.")
 
         return value
 
@@ -255,11 +244,7 @@ class Settings(BaseSettings):
         }
 
         if value not in allowed:
-
-            raise ValueError(
-                "APP_ENV must be one of: "
-                "development, testing, production."
-            )
+            raise ValueError("APP_ENV must be one of: development, testing, production.")
 
         return value
 
@@ -281,11 +266,7 @@ class Settings(BaseSettings):
         }
 
         if value not in allowed:
-
-            raise ValueError(
-                "LOG_LEVEL must be one of: "
-                "DEBUG, INFO, WARNING, ERROR, CRITICAL."
-            )
+            raise ValueError("LOG_LEVEL must be one of: DEBUG, INFO, WARNING, ERROR, CRITICAL.")
 
         return value
 
@@ -305,11 +286,7 @@ class Settings(BaseSettings):
         }
 
         if value not in allowed:
-
-            raise ValueError(
-                "JWT_ALGORITHM must be one of: "
-                "HS256, HS384, HS512."
-            )
+            raise ValueError("JWT_ALGORITHM must be one of: HS256, HS384, HS512.")
 
         return value
 
@@ -323,11 +300,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if len(value) < 32:
-
-            raise ValueError(
-                "JWT_SECRET_KEY must contain at least "
-                "32 characters."
-            )
+            raise ValueError("JWT_SECRET_KEY must contain at least 32 characters.")
 
         return value
 
@@ -341,10 +314,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value:
-
-            raise ValueError(
-                "GEMINI_API_KEY must not be empty."
-            )
+            raise ValueError("GEMINI_API_KEY must not be empty.")
 
         return value
 
@@ -358,10 +328,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value:
-
-            raise ValueError(
-                "GEMINI_MODEL must not be empty."
-            )
+            raise ValueError("GEMINI_MODEL must not be empty.")
 
         return value
 
@@ -375,11 +342,7 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value:
-
-            raise ValueError(
-                "GEMINI_EMBEDDING_MODEL "
-                "must not be empty."
-            )
+            raise ValueError("GEMINI_EMBEDDING_MODEL must not be empty.")
 
         return value
 
@@ -393,18 +356,10 @@ class Settings(BaseSettings):
         value = value.strip()
 
         if not value:
+            raise ValueError("DATABASE_URL must not be empty.")
 
-            raise ValueError(
-                "DATABASE_URL must not be empty."
-            )
-
-        if not value.startswith(
-            "postgresql"
-        ):
-
-            raise ValueError(
-                "DATABASE_URL must use PostgreSQL."
-            )
+        if not value.startswith("postgresql"):
+            raise ValueError("DATABASE_URL must use PostgreSQL.")
 
         return value
 
@@ -419,28 +374,16 @@ class Settings(BaseSettings):
     ) -> "Settings":
 
         if values.app_env == "production":
-
             if values.debug:
+                raise ValueError("DEBUG must be false in production.")
 
+            if len(values.jwt_secret_key) < 64:
                 raise ValueError(
-                    "DEBUG must be false in production."
-                )
-
-            if len(
-                values.jwt_secret_key
-            ) < 64:
-
-                raise ValueError(
-                    "JWT_SECRET_KEY must contain at least "
-                    "64 characters in production."
+                    "JWT_SECRET_KEY must contain at least 64 characters in production."
                 )
 
             if values.log_level == "DEBUG":
-
-                raise ValueError(
-                    "LOG_LEVEL=DEBUG is not allowed "
-                    "in production."
-                )
+                raise ValueError("LOG_LEVEL=DEBUG is not allowed in production.")
 
         return values
 
@@ -454,35 +397,14 @@ class Settings(BaseSettings):
         values: "Settings",
     ) -> "Settings":
 
-        if (
-            values.database_max_overflow
-            < 0
-        ):
+        if values.database_max_overflow < 0:
+            raise ValueError("DATABASE_MAX_OVERFLOW must be greater than or equal to zero.")
 
-            raise ValueError(
-                "DATABASE_MAX_OVERFLOW must be "
-                "greater than or equal to zero."
-            )
+        if values.database_pool_timeout <= 0:
+            raise ValueError("DATABASE_POOL_TIMEOUT must be greater than zero.")
 
-        if (
-            values.database_pool_timeout
-            <= 0
-        ):
-
-            raise ValueError(
-                "DATABASE_POOL_TIMEOUT must be "
-                "greater than zero."
-            )
-
-        if (
-            values.database_pool_recycle
-            <= 0
-        ):
-
-            raise ValueError(
-                "DATABASE_POOL_RECYCLE must be "
-                "greater than zero."
-            )
+        if values.database_pool_recycle <= 0:
+            raise ValueError("DATABASE_POOL_RECYCLE must be greater than zero.")
 
         return values
 
@@ -490,16 +412,8 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
 
-    settings = Settings()
+    settings = Settings()  # type: ignore[call-arg]  # Values are loaded by BaseSettings.
 
-    settings = (
-        Settings.validate_production_config(
-            settings
-        )
-    )
+    settings = Settings.validate_production_config(settings)
 
-    return (
-        Settings.validate_database_pool_config(
-            settings
-        )
-    )
+    return Settings.validate_database_pool_config(settings)

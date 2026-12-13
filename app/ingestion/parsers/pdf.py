@@ -9,7 +9,6 @@ from app.ingestion.parsers.base import (
 
 
 class PDFParser(DocumentParser):
-
     async def parse(
         self,
         data: bytes,
@@ -21,25 +20,15 @@ class PDFParser(DocumentParser):
                 filetype="pdf",
             )
         except Exception as exc:
-            raise ValueError(
-                "Unable to parse PDF document."
-            ) from exc
+            raise ValueError("Unable to parse PDF document.") from exc
 
         pages: list[ParsedPage] = []
 
         try:
+            for page_index in range(document.page_count):
+                page = document.load_page(page_index)
 
-            for page_index in range(
-                document.page_count
-            ):
-
-                page = document.load_page(
-                    page_index
-                )
-
-                text = page.get_text(
-                    "text"
-                )
+                text = page.get_text("text")
 
                 pages.append(
                     ParsedPage(

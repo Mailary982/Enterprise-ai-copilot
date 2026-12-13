@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Any
+from typing import Any, cast
 
 from app.evaluation.runner import EvaluationObservation
 from app.evaluation.schemas import EvaluationCase
@@ -22,9 +22,7 @@ class _RerankerCaptureProxy:
     ) -> None:
         self.original_reranker = original_reranker
 
-        self.retrieved_chunk_ids: list[
-            uuid.UUID
-        ] = []
+        self.retrieved_chunk_ids: list[uuid.UUID] = []
 
     async def rerank(
         self,
@@ -33,16 +31,16 @@ class _RerankerCaptureProxy:
         top_k: int,
     ) -> list[RetrievedEvidence]:
 
-        reranked = await self.original_reranker.rerank(
-            query=query,
-            evidence=evidence,
-            top_k=top_k,
+        reranked = cast(
+            list[RetrievedEvidence],
+            await self.original_reranker.rerank(
+                query=query,
+                evidence=evidence,
+                top_k=top_k,
+            ),
         )
 
-        self.retrieved_chunk_ids = [
-            item.chunk_id
-            for item in reranked
-        ]
+        self.retrieved_chunk_ids = [item.chunk_id for item in reranked]
 
         return reranked
 
@@ -71,38 +69,25 @@ class RAGEvaluationAdapter:
         case: EvaluationCase,
     ) -> EvaluationObservation:
 
-        original_reranker = (
-            self.rag_service.reranker
-        )
+        original_reranker = self.rag_service.reranker
 
-        capture_proxy = _RerankerCaptureProxy(
-            original_reranker
-        )
+        capture_proxy = _RerankerCaptureProxy(original_reranker)
 
         self.rag_service.reranker = capture_proxy
 
         try:
-            _, citations = (
-                await self.rag_service.answer(
-                    question=case.question,
-                    tenant_id=self.tenant_id,
-                )
+            _, citations = await self.rag_service.answer(
+                question=case.question,
+                tenant_id=self.tenant_id,
             )
 
         finally:
-            self.rag_service.reranker = (
-                original_reranker
-            )
+            self.rag_service.reranker = original_reranker
 
-        cited_chunk_ids = [
-            citation.chunk_id
-            for citation in citations
-        ]
+        cited_chunk_ids = [citation.chunk_id for citation in citations]
 
         return EvaluationObservation(
-            retrieved_chunk_ids=(
-                capture_proxy.retrieved_chunk_ids
-            ),
+            retrieved_chunk_ids=(capture_proxy.retrieved_chunk_ids),
             cited_chunk_ids=cited_chunk_ids,
         )
 
@@ -131,13 +116,9 @@ class RAGRetrievalEvaluationAdapter:
         case: EvaluationCase,
     ) -> EvaluationObservation:
 
-        original_reranker = (
-            self.rag_service.reranker
-        )
+        original_reranker = self.rag_service.reranker
 
-        capture_proxy = _RerankerCaptureProxy(
-            original_reranker
-        )
+        capture_proxy = _RerankerCaptureProxy(original_reranker)
 
         self.rag_service.reranker = capture_proxy
 
@@ -148,13 +129,9 @@ class RAGRetrievalEvaluationAdapter:
             )
 
         finally:
-            self.rag_service.reranker = (
-                original_reranker
-            )
+            self.rag_service.reranker = original_reranker
 
         return EvaluationObservation(
-            retrieved_chunk_ids=(
-                capture_proxy.retrieved_chunk_ids
-            ),
+            retrieved_chunk_ids=(capture_proxy.retrieved_chunk_ids),
             cited_chunk_ids=[],
         )

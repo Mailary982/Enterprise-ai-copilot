@@ -35,9 +35,7 @@ async def create_user(
     role: str | None = None,
 ) -> User:
 
-    normalized_email = (
-        email.strip().lower()
-    )
+    normalized_email = email.strip().lower()
 
     existing_user = await session.scalar(
         select(User).where(
@@ -47,19 +45,14 @@ async def create_user(
     )
 
     if existing_user is not None:
-        raise UserAlreadyExistsError(
-            "A user with this email already exists "
-            "within this tenant."
-        )
+        raise UserAlreadyExistsError("A user with this email already exists within this tenant.")
 
     effective_role = resolve_role(role=role, is_admin=is_admin)
 
     user = User(
         tenant_id=tenant_id,
         email=normalized_email,
-        password_hash=hash_password(
-            password
-        ),
+        password_hash=hash_password(password),
         is_active=True,
         is_admin=effective_role.value == "admin" or is_admin,
         role=effective_role.value,
@@ -80,32 +73,20 @@ async def authenticate_user(
     password: str,
 ) -> User:
 
-    normalized_email = (
-        email.strip().lower()
-    )
+    normalized_email = email.strip().lower()
 
-    user = await session.scalar(
-        select(User).where(
-            User.email == normalized_email
-        )
-    )
+    user = await session.scalar(select(User).where(User.email == normalized_email))
 
     if user is None:
-        raise InvalidCredentialsError(
-            "Invalid email or password."
-        )
+        raise InvalidCredentialsError("Invalid email or password.")
 
     if not user.is_active:
-        raise InvalidCredentialsError(
-            "Invalid email or password."
-        )
+        raise InvalidCredentialsError("Invalid email or password.")
 
     if not verify_password(
         password,
         user.password_hash,
     ):
-        raise InvalidCredentialsError(
-            "Invalid email or password."
-        )
+        raise InvalidCredentialsError("Invalid email or password.")
 
     return user

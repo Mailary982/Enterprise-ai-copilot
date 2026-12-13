@@ -10,9 +10,7 @@ from app.evaluation.schemas import EvaluationCase
 
 
 def make_uuid(value: int) -> uuid.UUID:
-    return uuid.UUID(
-        f"00000000-0000-0000-0000-{value:012d}"
-    )
+    return uuid.UUID(f"00000000-0000-0000-0000-{value:012d}")
 
 
 @pytest.mark.asyncio
@@ -23,22 +21,15 @@ async def test_evaluate_case_passes_when_retrieval_and_citations_are_correct():
     case = EvaluationCase(
         case_id="case_001",
         question="What is the policy?",
-        expected_chunk_ids=frozenset(
-            {expected_chunk}
-        ),
-        expected_citations=frozenset(
-            {expected_chunk}
-        ),
+        expected_chunk_ids=frozenset({expected_chunk}),
+        expected_citations=frozenset({expected_chunk}),
     )
 
     async def evaluator(
         evaluation_case: EvaluationCase,
     ) -> EvaluationObservation:
 
-        assert (
-            evaluation_case.case_id
-            == "case_001"
-        )
+        assert evaluation_case.case_id == "case_001"
 
         return EvaluationObservation(
             retrieved_chunk_ids=[
@@ -59,25 +50,13 @@ async def test_evaluate_case_passes_when_retrieval_and_citations_are_correct():
 
     assert result.case_id == "case_001"
 
-    assert (
-        result.retrieval.recall_at_k
-        == 1.0
-    )
+    assert result.retrieval.recall_at_k == 1.0
 
-    assert (
-        result.retrieval.reciprocal_rank
-        == 1.0
-    )
+    assert result.retrieval.reciprocal_rank == 1.0
 
-    assert (
-        result.citations.precision
-        == 1.0
-    )
+    assert result.citations.precision == 1.0
 
-    assert (
-        result.citations.recall
-        == 1.0
-    )
+    assert result.citations.recall == 1.0
 
     assert result.passed is True
 
@@ -90,12 +69,8 @@ async def test_evaluate_case_fails_when_expected_chunk_is_not_retrieved():
     case = EvaluationCase(
         case_id="case_002",
         question="What is the policy?",
-        expected_chunk_ids=frozenset(
-            {expected_chunk}
-        ),
-        expected_citations=frozenset(
-            {expected_chunk}
-        ),
+        expected_chunk_ids=frozenset({expected_chunk}),
+        expected_citations=frozenset({expected_chunk}),
     )
 
     async def evaluator(
@@ -116,20 +91,11 @@ async def test_evaluate_case_fails_when_expected_chunk_is_not_retrieved():
 
     result = await runner.evaluate_case(case)
 
-    assert (
-        result.retrieval.recall_at_k
-        == 0.0
-    )
+    assert result.retrieval.recall_at_k == 0.0
 
-    assert (
-        result.retrieval.reciprocal_rank
-        == 0.0
-    )
+    assert result.retrieval.reciprocal_rank == 0.0
 
-    assert (
-        result.citations.recall
-        == 0.0
-    )
+    assert result.citations.recall == 0.0
 
     assert result.passed is False
 
@@ -180,10 +146,7 @@ async def test_evaluate_case_respects_retrieval_k():
 
     result = await runner.evaluate_case(case)
 
-    assert (
-        result.retrieval.recall_at_k
-        == 0.5
-    )
+    assert result.retrieval.recall_at_k == 0.5
 
     assert result.passed is True
 
@@ -198,22 +161,14 @@ async def test_evaluate_multiple_cases():
         EvaluationCase(
             case_id="case_001",
             question="Question one",
-            expected_chunk_ids=frozenset(
-                {chunk_one}
-            ),
-            expected_citations=frozenset(
-                {chunk_one}
-            ),
+            expected_chunk_ids=frozenset({chunk_one}),
+            expected_citations=frozenset({chunk_one}),
         ),
         EvaluationCase(
             case_id="case_002",
             question="Question two",
-            expected_chunk_ids=frozenset(
-                {chunk_two}
-            ),
-            expected_citations=frozenset(
-                {chunk_two}
-            ),
+            expected_chunk_ids=frozenset({chunk_two}),
+            expected_citations=frozenset({chunk_two}),
         ),
     ]
 
@@ -242,10 +197,7 @@ async def test_evaluate_multiple_cases():
     assert results[0].case_id == "case_001"
     assert results[1].case_id == "case_002"
 
-    assert all(
-        result.passed
-        for result in results
-    )
+    assert all(result.passed for result in results)
 
 
 @pytest.mark.asyncio
@@ -258,22 +210,14 @@ async def test_summary_calculates_aggregate_metrics():
         EvaluationCase(
             case_id="case_001",
             question="Question one",
-            expected_chunk_ids=frozenset(
-                {chunk_one}
-            ),
-            expected_citations=frozenset(
-                {chunk_one}
-            ),
+            expected_chunk_ids=frozenset({chunk_one}),
+            expected_citations=frozenset({chunk_one}),
         ),
         EvaluationCase(
             case_id="case_002",
             question="Question two",
-            expected_chunk_ids=frozenset(
-                {chunk_two}
-            ),
-            expected_citations=frozenset(
-                {chunk_two}
-            ),
+            expected_chunk_ids=frozenset({chunk_two}),
+            expected_citations=frozenset({chunk_two}),
         ),
     ]
 
@@ -283,18 +227,12 @@ async def test_summary_calculates_aggregate_metrics():
 
         if case.case_id == "case_001":
             return EvaluationObservation(
-                retrieved_chunk_ids=[
-                    chunk_one
-                ],
-                cited_chunk_ids=[
-                    chunk_one
-                ],
+                retrieved_chunk_ids=[chunk_one],
+                cited_chunk_ids=[chunk_one],
             )
 
         return EvaluationObservation(
-            retrieved_chunk_ids=[
-                make_uuid(99)
-            ],
+            retrieved_chunk_ids=[make_uuid(99)],
             cited_chunk_ids=[],
         )
 
@@ -310,25 +248,13 @@ async def test_summary_calculates_aggregate_metrics():
     assert summary.passed_cases == 1
     assert summary.failed_cases == 1
 
-    assert (
-        summary.average_recall_at_k
-        == 0.5
-    )
+    assert summary.average_recall_at_k == 0.5
 
-    assert (
-        summary.mean_reciprocal_rank
-        == 0.5
-    )
+    assert summary.mean_reciprocal_rank == 0.5
 
-    assert (
-        summary.average_citation_precision
-        == 0.5
-    )
+    assert summary.average_citation_precision == 0.5
 
-    assert (
-        summary.average_citation_recall
-        == 0.5
-    )
+    assert summary.average_citation_recall == 0.5
 
     assert summary.pass_rate == 0.5
 
@@ -418,12 +344,6 @@ def test_empty_summary():
     assert summary.failed_cases == 0
     assert summary.average_recall_at_k == 0.0
     assert summary.mean_reciprocal_rank == 0.0
-    assert (
-        summary.average_citation_precision
-        == 0.0
-    )
-    assert (
-        summary.average_citation_recall
-        == 0.0
-    )
+    assert summary.average_citation_precision == 0.0
+    assert summary.average_citation_recall == 0.0
     assert summary.pass_rate == 0.0

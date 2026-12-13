@@ -70,10 +70,9 @@ class MetricsRegistry:
         completion_tokens: int = 0,
     ) -> float:
         settings = get_settings()
-        cost = (
-            (prompt_tokens / 1_000_000.0) * settings.gemini_input_cost_per_1m
-            + (completion_tokens / 1_000_000.0) * settings.gemini_output_cost_per_1m
-        )
+        cost = (prompt_tokens / 1_000_000.0) * settings.gemini_input_cost_per_1m + (
+            completion_tokens / 1_000_000.0
+        ) * settings.gemini_output_cost_per_1m
         with self._lock:
             self.llm_latencies_ms.append(float(latency_ms))
             self.prompt_tokens += max(0, int(prompt_tokens))
@@ -99,9 +98,7 @@ class MetricsRegistry:
                 if self.requests_total > 0
                 else 0.0
             )
-            tool_failure_rate = (
-                round(failed_tools / total_tools, 4) if total_tools > 0 else 0.0
-            )
+            tool_failure_rate = round(failed_tools / total_tools, 4) if total_tools > 0 else 0.0
 
             return {
                 "requests": {

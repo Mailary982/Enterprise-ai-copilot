@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 
 
 class ObjectStorage(ABC):
-
     @abstractmethod
     async def save(
         self,

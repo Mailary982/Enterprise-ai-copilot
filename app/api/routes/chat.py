@@ -43,9 +43,7 @@ def _resolve_question(
     body: ChatBodyRequest | None,
 ) -> tuple[str, uuid.UUID | None]:
     raw_question = (
-        query_question
-        if query_question is not None
-        else (body.question if body else None)
+        query_question if query_question is not None else (body.question if body else None)
     )
     if raw_question is None or not raw_question.strip():
         raise HTTPException(
@@ -57,12 +55,7 @@ def _resolve_question(
 
 
 def _is_real_db_session(db: AsyncSession | None) -> bool:
-    return (
-        db is not None
-        and hasattr(db, "add")
-        and hasattr(db, "commit")
-        and hasattr(db, "scalar")
-    )
+    return db is not None and hasattr(db, "add") and hasattr(db, "commit") and hasattr(db, "scalar")
 
 
 async def _ensure_conversation(
@@ -274,10 +267,12 @@ async def chat_stream(
                 ):
                     if event.get("type") == "token" and isinstance(event.get("text"), str):
                         full_answer += str(event["text"])
-                    if event.get("type") == "citations" and isinstance(
-                        event.get("citations"), list
-                    ):
-                        citations_payload = list(event["citations"])  # type: ignore[arg-type]
+                    if event.get("type") == "citations":
+                        citations = event.get("citations")
+                        if isinstance(citations, list):
+                            citations_payload = [
+                                item for item in citations if isinstance(item, dict)
+                            ]
                     yield _sse_event(event)
 
                 if _is_real_db_session(db) and conv_id is not None and full_answer:

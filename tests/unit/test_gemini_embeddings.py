@@ -9,9 +9,7 @@ from app.ai.embeddings.gemini import (
 
 def test_embedding_rejects_empty_text():
 
-    provider = object.__new__(
-        GeminiEmbeddingProvider
-    )
+    provider = object.__new__(GeminiEmbeddingProvider)
 
     provider.dimension = 768
 
@@ -19,95 +17,63 @@ def test_embedding_rejects_empty_text():
         ValueError,
         match="empty text",
     ):
-
         import asyncio
 
-        asyncio.run(
-            provider.embed("")
-        )
+        asyncio.run(provider.embed(""))
 
 
 @pytest.mark.asyncio
 async def test_embedding_validates_dimension():
 
-    provider = object.__new__(
-        GeminiEmbeddingProvider
-    )
+    provider = object.__new__(GeminiEmbeddingProvider)
 
     provider.dimension = 768
     provider.model = "test-model"
 
-    embedding_values = [
-        0.1
-    ] * 10
+    embedding_values = [0.1] * 10
 
     embedding = MagicMock()
 
-    embedding.values = (
-        embedding_values
-    )
+    embedding.values = embedding_values
 
     result = MagicMock()
 
-    result.embeddings = [
-        embedding
-    ]
+    result.embeddings = [embedding]
 
     provider.client = MagicMock()
 
-    provider.client.aio.models.embed_content = (
-        AsyncMock(
-            return_value=result
-        )
-    )
+    provider.client.aio.models.embed_content = AsyncMock(return_value=result)
 
     with pytest.raises(
         RuntimeError,
         match="expected 768",
     ):
-
-        await provider.embed(
-            "test text"
-        )
+        await provider.embed("test text")
 
 
 @pytest.mark.asyncio
 async def test_embedding_accepts_correct_dimension():
 
-    provider = object.__new__(
-        GeminiEmbeddingProvider
-    )
+    provider = object.__new__(GeminiEmbeddingProvider)
 
     provider.dimension = 768
     provider.model = "test-model"
 
-    embedding_values = [
-        0.1
-    ] * 768
+    embedding_values = [0.1] * 768
 
     embedding = MagicMock()
 
-    embedding.values = (
-        embedding_values
-    )
+    embedding.values = embedding_values
 
     result = MagicMock()
 
-    result.embeddings = [
-        embedding
-    ]
+    result.embeddings = [embedding]
 
     provider.client = MagicMock()
 
-    provider.client.aio.models.embed_content = (
-        AsyncMock(
-            return_value=result
-        )
-    )
+    provider.client.aio.models.embed_content = AsyncMock(return_value=result)
 
-    returned = await provider.embed(
-        "test text"
-    )
+    returned = await provider.embed("test text")
 
     assert len(returned) == 768
 

@@ -32,29 +32,15 @@ def check_auth_rate_limit(
     request: Request,
 ) -> None:
 
-    key = (
-        f"auth:{_get_client_key(request)}"
-    )
+    key = f"auth:{_get_client_key(request)}"
 
-    allowed, retry_after = (
-        AUTH_RATE_LIMITER.check(key)
-    )
+    allowed, retry_after = AUTH_RATE_LIMITER.check(key)
 
     if not allowed:
-
         raise HTTPException(
-            status_code=(
-                status.HTTP_429_TOO_MANY_REQUESTS
-            ),
-            detail=(
-                "Too many authentication "
-                "requests. Please retry later."
-            ),
-            headers={
-                "Retry-After": str(
-                    retry_after
-                )
-            },
+            status_code=(status.HTTP_429_TOO_MANY_REQUESTS),
+            detail=("Too many authentication requests. Please retry later."),
+            headers={"Retry-After": str(retry_after)},
         )
 
 
@@ -62,27 +48,13 @@ def check_chat_rate_limit(
     request: Request,
 ) -> None:
 
-    key = (
-        f"chat:{_get_client_key(request)}"
-    )
+    key = f"chat:{_get_client_key(request)}"
 
-    allowed, retry_after = (
-        CHAT_RATE_LIMITER.check(key)
-    )
+    allowed, retry_after = CHAT_RATE_LIMITER.check(key)
 
     if not allowed:
-
         raise HTTPException(
-            status_code=(
-                status.HTTP_429_TOO_MANY_REQUESTS
-            ),
-            detail=(
-                "Too many chat requests. "
-                "Please retry later."
-            ),
-            headers={
-                "Retry-After": str(
-                    retry_after
-                )
-            },
+            status_code=(status.HTTP_429_TOO_MANY_REQUESTS),
+            detail=("Too many chat requests. Please retry later."),
+            headers={"Retry-After": str(retry_after)},
         )

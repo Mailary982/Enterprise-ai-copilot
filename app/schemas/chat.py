@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
-
     tenant_id: uuid.UUID
 
     question: str = Field(
@@ -14,7 +13,6 @@ class ChatRequest(BaseModel):
 
 
 class CitationResponse(BaseModel):
-
     document_id: uuid.UUID
 
     document_name: str
@@ -30,7 +28,6 @@ class CitationResponse(BaseModel):
 
 
 class ChatResponse(BaseModel):
-
     answer: str
 
     citations: list[CitationResponse]

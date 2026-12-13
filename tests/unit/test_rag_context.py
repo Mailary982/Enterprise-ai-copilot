@@ -32,9 +32,7 @@ def make_evidence(
 
 def test_context_builder_returns_empty_string_for_no_evidence():
 
-    result = ContextBuilder.build(
-        evidence=[]
-    )
+    result = ContextBuilder.build(evidence=[])
 
     assert result == ""
 
@@ -51,9 +49,7 @@ def test_context_builder_builds_single_evidence_section():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
     expected = (
         "[Evidence 1]\n"
@@ -94,28 +90,17 @@ def test_context_builder_numbers_multiple_evidence_items():
         ),
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
     assert "[Evidence 1]" in result
     assert "[Evidence 2]" in result
     assert "[Evidence 3]" in result
 
-    assert (
-        "Document: Support_SLA.pdf"
-        in result
-    )
+    assert "Document: Support_SLA.pdf" in result
 
-    assert (
-        "Document: Travel_Policy.pdf"
-        in result
-    )
+    assert "Document: Travel_Policy.pdf" in result
 
-    assert (
-        "Document: Leave_Policy.pdf"
-        in result
-    )
+    assert "Document: Leave_Policy.pdf" in result
 
 
 def test_context_builder_preserves_evidence_order():
@@ -152,23 +137,13 @@ def test_context_builder_preserves_evidence_order():
         ]
     )
 
-    first_position = result.index(
-        "[Evidence 1]"
-    )
+    first_position = result.index("[Evidence 1]")
 
-    second_position = result.index(
-        "[Evidence 2]"
-    )
+    second_position = result.index("[Evidence 2]")
 
-    third_position = result.index(
-        "[Evidence 3]"
-    )
+    third_position = result.index("[Evidence 3]")
 
-    assert (
-        first_position
-        < second_position
-        < third_position
-    )
+    assert first_position < second_position < third_position
 
 
 def test_context_builder_does_not_sort_by_relevance():
@@ -196,18 +171,11 @@ def test_context_builder_does_not_sort_by_relevance():
         ]
     )
 
-    first_position = result.index(
-        "Document: Low.pdf"
-    )
+    first_position = result.index("Document: Low.pdf")
 
-    second_position = result.index(
-        "Document: High.pdf"
-    )
+    second_position = result.index("Document: High.pdf")
 
-    assert (
-        first_position
-        < second_position
-    )
+    assert first_position < second_position
 
 
 def test_context_builder_handles_unknown_page_number():
@@ -222,14 +190,9 @@ def test_context_builder_handles_unknown_page_number():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Page: Unknown"
-        in result
-    )
+    assert "Page: Unknown" in result
 
 
 def test_context_builder_strips_content_whitespace():
@@ -237,30 +200,18 @@ def test_context_builder_strips_content_whitespace():
     evidence = [
         make_evidence(
             document_name="test.pdf",
-            content=(
-                "   \n"
-                "  Important content  \n"
-                "  "
-            ),
+            content=("   \n  Important content  \n  "),
             page_number=1,
             chunk_index=0,
             rrf_score=0.500,
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Important content"
-        in result
-    )
+    assert "Important content" in result
 
-    assert (
-        "  Important content  "
-        not in result
-    )
+    assert "  Important content  " not in result
 
 
 def test_context_builder_formats_relevance_to_three_decimals():
@@ -275,14 +226,9 @@ def test_context_builder_formats_relevance_to_three_decimals():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Relevance: 0.123"
-        in result
-    )
+    assert "Relevance: 0.123" in result
 
 
 def test_context_builder_formats_rounding_correctly():
@@ -297,14 +243,9 @@ def test_context_builder_formats_rounding_correctly():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Relevance: 1.000"
-        in result
-    )
+    assert "Relevance: 1.000" in result
 
 
 def test_context_builder_includes_chunk_index():
@@ -319,14 +260,9 @@ def test_context_builder_includes_chunk_index():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Chunk: 17"
-        in result
-    )
+    assert "Chunk: 17" in result
 
 
 def test_context_builder_separates_multiple_sections():
@@ -348,14 +284,9 @@ def test_context_builder_separates_multiple_sections():
         ),
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "First content.\n\n[Evidence 2]"
-        in result
-    )
+    assert "First content.\n\n[Evidence 2]" in result
 
 
 def test_context_builder_does_not_include_document_ids():
@@ -372,9 +303,7 @@ def test_context_builder_does_not_include_document_ids():
 
     document_id = evidence[0].document_id
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
     assert str(document_id) not in result
 
@@ -393,9 +322,7 @@ def test_context_builder_does_not_include_chunk_ids():
 
     chunk_id = evidence[0].chunk_id
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
     assert str(chunk_id) not in result
 
@@ -412,22 +339,14 @@ def test_context_builder_handles_zero_relevance():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        "Relevance: 0.000"
-        in result
-    )
+    assert "Relevance: 0.000" in result
 
 
 def test_context_builder_handles_long_content():
 
-    long_content = (
-        "Enterprise policy content. "
-        * 100
-    )
+    long_content = "Enterprise policy content. " * 100
 
     evidence = [
         make_evidence(
@@ -439,11 +358,6 @@ def test_context_builder_handles_long_content():
         )
     ]
 
-    result = ContextBuilder.build(
-        evidence
-    )
+    result = ContextBuilder.build(evidence)
 
-    assert (
-        long_content.strip()
-        in result
-    )
+    assert long_content.strip() in result

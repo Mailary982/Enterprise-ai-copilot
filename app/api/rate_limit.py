@@ -28,14 +28,10 @@ class InMemoryRateLimiter:
     ) -> None:
 
         if max_requests <= 0:
-            raise ValueError(
-                "max_requests must be greater than zero."
-            )
+            raise ValueError("max_requests must be greater than zero.")
 
         if window_seconds <= 0:
-            raise ValueError(
-                "window_seconds must be greater than zero."
-            )
+            raise ValueError("window_seconds must be greater than zero.")
 
         self.max_requests = max_requests
         self.window_seconds = window_seconds
@@ -55,44 +51,28 @@ class InMemoryRateLimiter:
         now = time.monotonic()
 
         with self._lock:
-
-            entry = self._entries.get(
-                key
-            )
+            entry = self._entries.get(key)
 
             if entry is None:
-                self._entries[key] = (
-                    RateLimitEntry(
-                        count=1,
-                        window_start=now,
-                    )
+                self._entries[key] = RateLimitEntry(
+                    count=1,
+                    window_start=now,
                 )
 
                 return True, self.window_seconds
 
-            elapsed = (
-                now
-                - entry.window_start
-            )
+            elapsed = now - entry.window_start
 
             if elapsed >= self.window_seconds:
-
                 entry.count = 1
                 entry.window_start = now
 
                 return True, self.window_seconds
 
-            if (
-                entry.count
-                >= self.max_requests
-            ):
-
+            if entry.count >= self.max_requests:
                 retry_after = max(
                     1,
-                    int(
-                        self.window_seconds
-                        - elapsed
-                    ),
+                    int(self.window_seconds - elapsed),
                 )
 
                 return False, retry_after
@@ -101,10 +81,7 @@ class InMemoryRateLimiter:
 
             retry_after = max(
                 1,
-                int(
-                    self.window_seconds
-                    - elapsed
-                ),
+                int(self.window_seconds - elapsed),
             )
 
             return True, retry_after

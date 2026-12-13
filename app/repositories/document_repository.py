@@ -13,7 +13,6 @@ from app.models.document_chunk import (
 
 
 class DocumentRepository:
-
     def __init__(
         self,
         session: AsyncSession,
@@ -27,19 +26,15 @@ class DocumentRepository:
     ) -> Document:
 
         try:
-
             self.session.add(document)
 
             await self.session.commit()
 
-            await self.session.refresh(
-                document
-            )
+            await self.session.refresh(document)
 
             return document
 
         except Exception:
-
             await self.session.rollback()
 
             raise
@@ -52,10 +47,8 @@ class DocumentRepository:
 
         result = await self.session.execute(
             select(Document).where(
-                Document.id
-                == document_id,
-                Document.tenant_id
-                == tenant_id,
+                Document.id == document_id,
+                Document.tenant_id == tenant_id,
             )
         )
 
@@ -69,10 +62,8 @@ class DocumentRepository:
 
         result = await self.session.execute(
             select(Document).where(
-                Document.tenant_id
-                == tenant_id,
-                Document.checksum
-                == checksum,
+                Document.tenant_id == tenant_id,
+                Document.checksum == checksum,
             )
         )
 
@@ -87,20 +78,13 @@ class DocumentRepository:
 
         result = await self.session.execute(
             select(Document)
-            .where(
-                Document.tenant_id
-                == tenant_id
-            )
-            .order_by(
-                Document.created_at.desc()
-            )
+            .where(Document.tenant_id == tenant_id)
+            .order_by(Document.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
 
-        return list(
-            result.scalars().all()
-        )
+        return list(result.scalars().all())
 
     async def update_status(
         self,
@@ -110,15 +94,11 @@ class DocumentRepository:
     ) -> Document:
 
         document.status = status
-        document.error_message = (
-            error_message
-        )
+        document.error_message = error_message
 
         await self.session.commit()
 
-        await self.session.refresh(
-            document
-        )
+        await self.session.refresh(document)
 
         return document
 
@@ -171,34 +151,24 @@ class DocumentRepository:
     ) -> None:
 
         try:
-
             await self.session.execute(
                 delete(DocumentChunk).where(
-                    DocumentChunk.document_id
-                    == document.id,
-                    DocumentChunk.tenant_id
-                    == document.tenant_id,
+                    DocumentChunk.document_id == document.id,
+                    DocumentChunk.tenant_id == document.tenant_id,
                 )
             )
 
-            self.session.add_all(
-                chunks
-            )
+            self.session.add_all(chunks)
 
-            document.status = (
-                DocumentStatus.INDEXED
-            )
+            document.status = DocumentStatus.INDEXED
 
             document.error_message = None
 
             await self.session.commit()
 
-            await self.session.refresh(
-                document
-            )
+            await self.session.refresh(document)
 
         except Exception:
-
             await self.session.rollback()
 
             raise

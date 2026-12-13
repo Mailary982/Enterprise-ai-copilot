@@ -27,21 +27,11 @@ async def main() -> None:
     )
 
     project_root = Path(__file__).resolve().parents[2]
-    dataset_path = (
-        project_root
-        / "tests"
-        / "evaluation"
-        / "datasets"
-        / "rag_eval.json"
-    )
+    dataset_path = project_root / "tests" / "evaluation" / "datasets" / "rag_eval.json"
 
     dataset = EvaluationDatasetLoader.load(dataset_path)
 
-    cases = [
-        case
-        for case in dataset
-        if case.case_id in FAILED_CASE_IDS
-    ]
+    cases = [case for case in dataset if case.case_id in FAILED_CASE_IDS]
 
     if not cases:
         raise RuntimeError("No failed evaluation cases were found.")
@@ -120,9 +110,7 @@ async def main() -> None:
 
                 if expected & retrieved_ids:
                     print("EXPECTED CHUNK FOUND IN FINAL EVIDENCE.")
-                    print(
-                        "The evaluation dataset or evaluator may be the problem."
-                    )
+                    print("The evaluation dataset or evaluator may be the problem.")
                 else:
                     print("EXPECTED CHUNK NOT FOUND IN FINAL EVIDENCE.")
                     print("This is a genuine retrieval/ranking miss.")

@@ -23,9 +23,7 @@ _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
 _JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b")
 _API_KEY_RE = re.compile(r"\b(?:AIza[0-9A-Za-z\-_]{20,}|sk-[0-9A-Za-z]{16,})\b")
 _EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
-_KV_SECRET_RE = re.compile(
-    r"(?i)\b(password|secret|api[_-]?key|token)\s*[:=]\s*([^\s,;\"']+)"
-)
+_KV_SECRET_RE = re.compile(r"(?i)\b(password|secret|api[_-]?key|token)\s*[:=]\s*([^\s,;\"']+)")
 
 
 def redact_sensitive_text(text: str) -> str:

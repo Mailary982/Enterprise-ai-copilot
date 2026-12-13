@@ -8,15 +8,11 @@ from app.retrieval.vector_search import (
     VectorSearchResult,
 )
 
-TENANT_ID = uuid.UUID(
-    "00000000-0000-0000-0000-000000000001"
-)
+TENANT_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
 
 def make_vector_search() -> VectorSearch:
-    search = object.__new__(
-        VectorSearch
-    )
+    search = object.__new__(VectorSearch)
 
     search.session = MagicMock()
 
@@ -37,10 +33,7 @@ def test_vector_search_result() -> None:
 
     assert result.chunk is chunk
 
-    assert (
-        result.document_name
-        == "policy.pdf"
-    )
+    assert result.document_name == "policy.pdf"
 
     assert result.distance == 0.12
 
@@ -62,9 +55,7 @@ async def test_vector_search_returns_results() -> None:
         )
     ]
 
-    search.session.execute = AsyncMock(
-        return_value=database_result
-    )
+    search.session.execute = AsyncMock(return_value=database_result)
 
     results = await search.search(
         query_embedding=[0.1] * 768,
@@ -76,15 +67,9 @@ async def test_vector_search_returns_results() -> None:
 
     assert results[0].chunk is chunk
 
-    assert (
-        results[0].document_name
-        == "policy.pdf"
-    )
+    assert results[0].document_name == "policy.pdf"
 
-    assert (
-        results[0].distance
-        == 0.12
-    )
+    assert results[0].distance == 0.12
 
     search.session.execute.assert_awaited_once()
 
@@ -98,9 +83,7 @@ async def test_vector_search_returns_empty_list() -> None:
 
     database_result.all.return_value = []
 
-    search.session.execute = AsyncMock(
-        return_value=database_result
-    )
+    search.session.execute = AsyncMock(return_value=database_result)
 
     results = await search.search(
         query_embedding=[0.1] * 768,
@@ -130,9 +113,7 @@ async def test_vector_search_converts_distance_to_float() -> None:
         )
     ]
 
-    search.session.execute = AsyncMock(
-        return_value=database_result
-    )
+    search.session.execute = AsyncMock(return_value=database_result)
 
     results = await search.search(
         query_embedding=[0.2] * 768,
@@ -145,7 +126,4 @@ async def test_vector_search_converts_distance_to_float() -> None:
         float,
     )
 
-    assert (
-        results[0].distance
-        == 0.2345
-    )
+    assert results[0].distance == 0.2345

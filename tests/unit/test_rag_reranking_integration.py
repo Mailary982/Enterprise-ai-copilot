@@ -11,12 +11,9 @@ from app.rag.service import (
 
 
 class FakeReranker:
-
     def __init__(self) -> None:
 
-        self.calls: list[
-            tuple[str, int]
-        ] = []
+        self.calls: list[tuple[str, int]] = []
 
     async def rerank(
         self,
@@ -47,14 +44,10 @@ def make_evidence(
     return RetrievedEvidence(
         chunk_id=uuid.uuid4(),
         document_id=uuid.uuid4(),
-        document_name=(
-            f"document_{index}.pdf"
-        ),
+        document_name=(f"document_{index}.pdf"),
         page_number=1,
         chunk_index=index,
-        content=(
-            f"Content {index}"
-        ),
+        content=(f"Content {index}"),
         vector_distance=0.2,
         lexical_score=0.5,
         rrf_score=score,
@@ -64,9 +57,7 @@ def make_evidence(
 @pytest.mark.asyncio
 async def test_rag_service_uses_reranker() -> None:
 
-    service = object.__new__(
-        RAGService
-    )
+    service = object.__new__(RAGService)
 
     reranker = FakeReranker()
 
@@ -95,16 +86,8 @@ async def test_rag_service_uses_reranker() -> None:
 
     assert len(results) == 2
 
-    assert (
-        results[0].rrf_score
-        == 0.05
-    )
+    assert results[0].rrf_score == 0.05
 
-    assert (
-        results[1].rrf_score
-        == 0.03
-    )
+    assert results[1].rrf_score == 0.03
 
-    assert reranker.calls == [
-        ("test query", 3)
-    ]
+    assert reranker.calls == [("test query", 3)]

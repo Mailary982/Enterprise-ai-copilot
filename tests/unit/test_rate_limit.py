@@ -25,9 +25,7 @@ def test_rate_limiter_rejects_after_limit() -> None:
     assert limiter.check("client")[0] is True
     assert limiter.check("client")[0] is True
 
-    allowed, retry_after = (
-        limiter.check("client")
-    )
+    allowed, retry_after = limiter.check("client")
 
     assert allowed is False
     assert retry_after >= 1
@@ -40,20 +38,11 @@ def test_rate_limiter_isolated_by_key() -> None:
         window_seconds=60,
     )
 
-    assert (
-        limiter.check("client-a")[0]
-        is True
-    )
+    assert limiter.check("client-a")[0] is True
 
-    assert (
-        limiter.check("client-a")[0]
-        is False
-    )
+    assert limiter.check("client-a")[0] is False
 
-    assert (
-        limiter.check("client-b")[0]
-        is True
-    )
+    assert limiter.check("client-b")[0] is True
 
 
 def test_rate_limiter_reset() -> None:
@@ -63,19 +52,10 @@ def test_rate_limiter_reset() -> None:
         window_seconds=60,
     )
 
-    assert (
-        limiter.check("client")[0]
-        is True
-    )
+    assert limiter.check("client")[0] is True
 
-    assert (
-        limiter.check("client")[0]
-        is False
-    )
+    assert limiter.check("client")[0] is False
 
     limiter.reset()
 
-    assert (
-        limiter.check("client")[0]
-        is True
-    )
+    assert limiter.check("client")[0] is True

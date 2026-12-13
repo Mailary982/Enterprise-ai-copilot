@@ -11,9 +11,7 @@ from app.retrieval.lexical_search import (
 
 def test_lexical_search_result() -> None:
 
-    chunk = SimpleNamespace(
-        id=uuid.uuid4()
-    )
+    chunk = SimpleNamespace(id=uuid.uuid4())
 
     result = LexicalSearchResult(
         chunk=chunk,
@@ -23,10 +21,7 @@ def test_lexical_search_result() -> None:
 
     assert result.chunk == chunk
 
-    assert (
-        result.document_name
-        == "policy.pdf"
-    )
+    assert result.document_name == "policy.pdf"
 
     assert result.score == 0.85
 
@@ -36,14 +31,9 @@ async def test_empty_query_returns_empty_list() -> None:
 
     class FakeSession:
         async def execute(self, statement):
-            raise AssertionError(
-                "Database should not be queried "
-                "for an empty query."
-            )
+            raise AssertionError("Database should not be queried for an empty query.")
 
-    search = LexicalSearch(
-        session=FakeSession()
-    )
+    search = LexicalSearch(session=FakeSession())
 
     results = await search.search(
         query="   ",

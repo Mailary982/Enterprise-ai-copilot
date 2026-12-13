@@ -11,7 +11,6 @@ from app.rag.service import RAGService
 
 @dataclass
 class FakeHybridSearchResult:
-
     chunk: object
     document_name: str
     rrf_score: float
@@ -23,7 +22,6 @@ class FakeHybridSearchResult:
 
 
 class FakeEmbeddingProvider:
-
     def __init__(self) -> None:
 
         self.queries: list[str] = []
@@ -39,30 +37,18 @@ class FakeEmbeddingProvider:
 
 
 class FakeQueryDecomposer:
-
     async def decompose(
         self,
         question: str,
     ) -> list[DecomposedQuery]:
 
         return [
-            DecomposedQuery(
-                query=(
-                    "What is the P1 support response "
-                    "target?"
-                )
-            ),
-            DecomposedQuery(
-                query=(
-                    "What is the domestic meal "
-                    "allowance?"
-                )
-            ),
+            DecomposedQuery(query=("What is the P1 support response target?")),
+            DecomposedQuery(query=("What is the domestic meal allowance?")),
         ]
 
 
 class FakeHybridSearch:
-
     def __init__(self) -> None:
 
         self.calls: list[str] = []
@@ -70,9 +56,7 @@ class FakeHybridSearch:
         self.chunk_a = SimpleNamespace(
             id=uuid.uuid4(),
             document_id=uuid.uuid4(),
-            content=(
-                "P1 response target is 30 minutes."
-            ),
+            content=("P1 response target is 30 minutes."),
             chunk_index=0,
             chunk_metadata={
                 "page_number": 1,
@@ -82,10 +66,7 @@ class FakeHybridSearch:
         self.chunk_b = SimpleNamespace(
             id=uuid.uuid4(),
             document_id=uuid.uuid4(),
-            content=(
-                "Domestic meal allowance is "
-                "INR 900 per day."
-            ),
+            content=("Domestic meal allowance is INR 900 per day."),
             chunk_index=0,
             chunk_metadata={
                 "page_number": 1,
@@ -102,13 +83,10 @@ class FakeHybridSearch:
         self.calls.append(query)
 
         if len(self.calls) == 1:
-
             return [
                 FakeHybridSearchResult(
                     chunk=self.chunk_a,
-                    document_name=(
-                        "02_Support_SLA_Policy.pdf"
-                    ),
+                    document_name=("02_Support_SLA_Policy.pdf"),
                     rrf_score=0.05,
                     vector_rank=1,
                     lexical_rank=1,
@@ -120,9 +98,7 @@ class FakeHybridSearch:
         return [
             FakeHybridSearchResult(
                 chunk=self.chunk_b,
-                document_name=(
-                    "03_Employee_Travel_Policy.pdf"
-                ),
+                document_name=("03_Employee_Travel_Policy.pdf"),
                 rrf_score=0.04,
                 vector_rank=1,
                 lexical_rank=1,
@@ -133,12 +109,9 @@ class FakeHybridSearch:
 
 
 class FakeReranker:
-
     def __init__(self) -> None:
 
-        self.calls: list[
-            tuple[str, int, int]
-        ] = []
+        self.calls: list[tuple[str, int, int]] = []
 
     async def rerank(
         self,
@@ -163,7 +136,6 @@ class FakeReranker:
 
 
 class FakeLLM:
-
     async def generate(
         self,
         prompt: str,
@@ -178,27 +150,17 @@ class FakeLLM:
 
 def create_service() -> RAGService:
 
-    service = object.__new__(
-        RAGService
-    )
+    service = object.__new__(RAGService)
 
-    service.embedding_provider = (
-        FakeEmbeddingProvider()
-    )
+    service.embedding_provider = FakeEmbeddingProvider()
 
     service.llm = FakeLLM()
 
-    service.query_decomposer = (
-        FakeQueryDecomposer()
-    )
+    service.query_decomposer = FakeQueryDecomposer()
 
-    service.hybrid_search = (
-        FakeHybridSearch()
-    )
+    service.hybrid_search = FakeHybridSearch()
 
-    service.reranker = (
-        FakeReranker()
-    )
+    service.reranker = FakeReranker()
 
     service.rerank_top_k = 5
 
@@ -214,15 +176,11 @@ async def test_multi_query_retrieval() -> None:
 
     tenant_id = uuid.uuid4()
 
-    answer, citations = (
-        await service.answer(
-            question=(
-                "What is the P1 support response "
-                "target and what is the domestic "
-                "meal allowance?"
-            ),
-            tenant_id=tenant_id,
-        )
+    answer, citations = await service.answer(
+        question=(
+            "What is the P1 support response target and what is the domestic meal allowance?"
+        ),
+        tenant_id=tenant_id,
     )
 
     assert "30 minutes" in answer
@@ -231,10 +189,7 @@ async def test_multi_query_retrieval() -> None:
 
     assert len(citations) == 2
 
-    document_names = {
-        citation.document_name
-        for citation in citations
-    }
+    document_names = {citation.document_name for citation in citations}
 
     assert document_names == {
         "02_Support_SLA_Policy.pdf",
@@ -251,16 +206,12 @@ async def test_each_decomposed_query_is_embedded() -> None:
 
     await service.answer(
         question=(
-            "What is the P1 support response "
-            "target and what is the domestic "
-            "meal allowance?"
+            "What is the P1 support response target and what is the domestic meal allowance?"
         ),
         tenant_id=tenant_id,
     )
 
-    embedding_provider = (
-        service.embedding_provider
-    )
+    embedding_provider = service.embedding_provider
 
     assert embedding_provider.queries == [
         "What is the P1 support response target?",
@@ -277,16 +228,12 @@ async def test_each_query_is_retrieved_independently() -> None:
 
     await service.answer(
         question=(
-            "What is the P1 support response "
-            "target and what is the domestic "
-            "meal allowance?"
+            "What is the P1 support response target and what is the domestic meal allowance?"
         ),
         tenant_id=tenant_id,
     )
 
-    hybrid_search = (
-        service.hybrid_search
-    )
+    hybrid_search = service.hybrid_search
 
     assert len(hybrid_search.calls) == 2
 
@@ -301,13 +248,9 @@ async def test_duplicate_chunks_are_removed() -> None:
 
     service = create_service()
 
-    duplicate_chunk = (
-        service.hybrid_search.chunk_a
-    )
+    duplicate_chunk = service.hybrid_search.chunk_a
 
-    original_search = (
-        service.hybrid_search.search
-    )
+    original_search = service.hybrid_search.search
 
     async def search_with_duplicate(
         query: str,
@@ -322,13 +265,10 @@ async def test_duplicate_chunks_are_removed() -> None:
         )
 
         if results:
-
             results.append(
                 FakeHybridSearchResult(
                     chunk=duplicate_chunk,
-                    document_name=(
-                        "02_Support_SLA_Policy.pdf"
-                    ),
+                    document_name=("02_Support_SLA_Policy.pdf"),
                     rrf_score=0.05,
                     vector_rank=1,
                     lexical_rank=1,
@@ -339,35 +279,22 @@ async def test_duplicate_chunks_are_removed() -> None:
 
         return results
 
-    service.hybrid_search.search = (
-        search_with_duplicate
-    )
+    service.hybrid_search.search = search_with_duplicate
 
     tenant_id = uuid.uuid4()
 
-    answer, citations = (
-        await service.answer(
-            question=(
-                "What is the P1 support response "
-                "target and what is the domestic "
-                "meal allowance?"
-            ),
-            tenant_id=tenant_id,
-        )
+    answer, citations = await service.answer(
+        question=(
+            "What is the P1 support response target and what is the domestic meal allowance?"
+        ),
+        tenant_id=tenant_id,
     )
 
     assert len(citations) == 2
 
-    citation_chunk_ids = [
-        citation.chunk_id
-        for citation in citations
-    ]
+    citation_chunk_ids = [citation.chunk_id for citation in citations]
 
-    assert len(
-        citation_chunk_ids
-    ) == len(
-        set(citation_chunk_ids)
-    )
+    assert len(citation_chunk_ids) == len(set(citation_chunk_ids))
 
 
 @pytest.mark.asyncio
@@ -379,9 +306,7 @@ async def test_reranker_receives_all_unique_evidence() -> None:
 
     await service.answer(
         question=(
-            "What is the P1 support response "
-            "target and what is the domestic "
-            "meal allowance?"
+            "What is the P1 support response target and what is the domestic meal allowance?"
         ),
         tenant_id=tenant_id,
     )
@@ -390,9 +315,7 @@ async def test_reranker_receives_all_unique_evidence() -> None:
 
     assert reranker.calls == [
         (
-            "What is the P1 support response "
-            "target and what is the domestic "
-            "meal allowance?",
+            "What is the P1 support response target and what is the domestic meal allowance?",
             2,
             5,
         )

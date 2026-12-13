@@ -15,23 +15,16 @@ from app.retrieval.vector_search import (
     VectorSearchResult,
 )
 
-TENANT_ID = uuid.UUID(
-    "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-)
+TENANT_ID = uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
 
 
 def make_chunk(
     chunk_id: uuid.UUID | None = None,
 ) -> MagicMock:
 
-    chunk = MagicMock(
-        spec=DocumentChunk
-    )
+    chunk = MagicMock(spec=DocumentChunk)
 
-    chunk.id = (
-        chunk_id
-        or uuid.uuid4()
-    )
+    chunk.id = chunk_id or uuid.uuid4()
 
     return chunk
 
@@ -46,29 +39,17 @@ def make_hybrid_search(
     vector_search = MagicMock()
     lexical_search = MagicMock()
 
-    search = object.__new__(
-        HybridSearch
-    )
+    search = object.__new__(HybridSearch)
 
-    search.vector_search = (
-        vector_search
-    )
+    search.vector_search = vector_search
 
-    search.lexical_search = (
-        lexical_search
-    )
+    search.lexical_search = lexical_search
 
-    search.vector_candidates = (
-        vector_candidates
-    )
+    search.vector_candidates = vector_candidates
 
-    search.lexical_candidates = (
-        lexical_candidates
-    )
+    search.lexical_candidates = lexical_candidates
 
-    search.final_top_k = (
-        final_top_k
-    )
+    search.final_top_k = final_top_k
 
     search.rrf_k = rrf_k
 
@@ -103,9 +84,7 @@ def make_lexical_result(
 
 def test_rrf_score_for_vector_only_result() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     chunk = make_chunk()
 
@@ -132,44 +111,22 @@ def test_rrf_score_for_vector_only_result() -> None:
         HybridSearchResult,
     )
 
-    assert (
-        result.chunk.id
-        == chunk.id
-    )
+    assert result.chunk.id == chunk.id
 
-    assert (
-        result.vector_rank
-        == 1
-    )
+    assert result.vector_rank == 1
 
-    assert (
-        result.lexical_rank
-        is None
-    )
+    assert result.lexical_rank is None
 
-    assert (
-        result.vector_score
-        == 0.15
-    )
+    assert result.vector_score == 0.15
 
-    assert (
-        result.lexical_score
-        is None
-    )
+    assert result.lexical_score is None
 
-    assert (
-        result.rrf_score
-        == pytest.approx(
-            1.0 / 61.0
-        )
-    )
+    assert result.rrf_score == pytest.approx(1.0 / 61.0)
 
 
 def test_rrf_score_for_lexical_only_result() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     chunk = make_chunk()
 
@@ -191,39 +148,20 @@ def test_rrf_score_for_lexical_only_result() -> None:
 
     result = results[0]
 
-    assert (
-        result.vector_rank
-        is None
-    )
+    assert result.vector_rank is None
 
-    assert (
-        result.lexical_rank
-        == 1
-    )
+    assert result.lexical_rank == 1
 
-    assert (
-        result.vector_score
-        is None
-    )
+    assert result.vector_score is None
 
-    assert (
-        result.lexical_score
-        == 2.5
-    )
+    assert result.lexical_score == 2.5
 
-    assert (
-        result.rrf_score
-        == pytest.approx(
-            1.0 / 61.0
-        )
-    )
+    assert result.rrf_score == pytest.approx(1.0 / 61.0)
 
 
 def test_rrf_combines_vector_and_lexical_rank() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     chunk = make_chunk()
 
@@ -250,44 +188,22 @@ def test_rrf_combines_vector_and_lexical_rank() -> None:
 
     result = results[0]
 
-    expected_rrf = (
-        1.0 / 61.0
-        + 1.0 / 61.0
-    )
+    expected_rrf = 1.0 / 61.0 + 1.0 / 61.0
 
-    assert (
-        result.vector_rank
-        == 1
-    )
+    assert result.vector_rank == 1
 
-    assert (
-        result.lexical_rank
-        == 1
-    )
+    assert result.lexical_rank == 1
 
-    assert (
-        result.vector_score
-        == 0.1
-    )
+    assert result.vector_score == 0.1
 
-    assert (
-        result.lexical_score
-        == 3.0
-    )
+    assert result.lexical_score == 3.0
 
-    assert (
-        result.rrf_score
-        == pytest.approx(
-            expected_rrf
-        )
-    )
+    assert result.rrf_score == pytest.approx(expected_rrf)
 
 
 def test_rrf_ranking_favors_chunk_present_in_both_results() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     shared_chunk = make_chunk()
     vector_only_chunk = make_chunk()
@@ -322,37 +238,20 @@ def test_rrf_ranking_favors_chunk_present_in_both_results() -> None:
 
     assert len(results) == 3
 
-    assert (
-        results[0].chunk.id
-        == shared_chunk.id
-    )
+    assert results[0].chunk.id == shared_chunk.id
 
-    assert (
-        results[0].vector_rank
-        == 1
-    )
+    assert results[0].vector_rank == 1
 
-    assert (
-        results[0].lexical_rank
-        == 1
-    )
+    assert results[0].lexical_rank == 1
 
-    assert (
-        results[0].rrf_score
-        > results[1].rrf_score
-    )
+    assert results[0].rrf_score > results[1].rrf_score
 
-    assert (
-        results[0].rrf_score
-        > results[2].rrf_score
-    )
+    assert results[0].rrf_score > results[2].rrf_score
 
 
 def test_rrf_preserves_independent_ranks() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     vector_chunk_one = make_chunk()
     vector_chunk_two = make_chunk()
@@ -387,66 +286,31 @@ def test_rrf_preserves_independent_ranks() -> None:
         lexical_results=lexical_results,
     )
 
-    by_chunk_id = {
-        result.chunk.id: result
-        for result in results
-    }
+    by_chunk_id = {result.chunk.id: result for result in results}
 
-    first_vector_result = by_chunk_id[
-        vector_chunk_one.id
-    ]
+    first_vector_result = by_chunk_id[vector_chunk_one.id]
 
-    second_vector_result = by_chunk_id[
-        vector_chunk_two.id
-    ]
+    second_vector_result = by_chunk_id[vector_chunk_two.id]
 
-    first_lexical_result = by_chunk_id[
-        lexical_chunk_one.id
-    ]
+    first_lexical_result = by_chunk_id[lexical_chunk_one.id]
 
-    second_lexical_result = by_chunk_id[
-        lexical_chunk_two.id
-    ]
+    second_lexical_result = by_chunk_id[lexical_chunk_two.id]
 
-    assert (
-        first_vector_result.vector_rank
-        == 1
-    )
+    assert first_vector_result.vector_rank == 1
 
-    assert (
-        second_vector_result.vector_rank
-        == 2
-    )
+    assert second_vector_result.vector_rank == 2
 
-    assert (
-        first_vector_result.lexical_rank
-        is None
-    )
+    assert first_vector_result.lexical_rank is None
 
-    assert (
-        second_vector_result.lexical_rank
-        is None
-    )
+    assert second_vector_result.lexical_rank is None
 
-    assert (
-        first_lexical_result.lexical_rank
-        == 1
-    )
+    assert first_lexical_result.lexical_rank == 1
 
-    assert (
-        second_lexical_result.lexical_rank
-        == 2
-    )
+    assert second_lexical_result.lexical_rank == 2
 
-    assert (
-        first_lexical_result.vector_rank
-        is None
-    )
+    assert first_lexical_result.vector_rank is None
 
-    assert (
-        second_lexical_result.vector_rank
-        is None
-    )
+    assert second_lexical_result.vector_rank is None
 
 
 def test_rrf_respects_final_top_k() -> None:
@@ -456,19 +320,14 @@ def test_rrf_respects_final_top_k() -> None:
         rrf_k=60,
     )
 
-    chunks = [
-        make_chunk()
-        for _ in range(5)
-    ]
+    chunks = [make_chunk() for _ in range(5)]
 
     vector_results = [
         make_vector_result(
             chunk=chunk,
             distance=0.1 + index * 0.01,
         )
-        for index, chunk in enumerate(
-            chunks
-        )
+        for index, chunk in enumerate(chunks)
     ]
 
     results = search._fuse_results(
@@ -478,22 +337,14 @@ def test_rrf_respects_final_top_k() -> None:
 
     assert len(results) == 2
 
-    assert (
-        results[0].chunk.id
-        == chunks[0].id
-    )
+    assert results[0].chunk.id == chunks[0].id
 
-    assert (
-        results[1].chunk.id
-        == chunks[1].id
-    )
+    assert results[1].chunk.id == chunks[1].id
 
 
 def test_rrf_results_are_sorted_descending() -> None:
 
-    search = make_hybrid_search(
-        rrf_k=60
-    )
+    search = make_hybrid_search(rrf_k=60)
 
     chunk_one = make_chunk()
     chunk_two = make_chunk()
@@ -525,10 +376,7 @@ def test_rrf_results_are_sorted_descending() -> None:
         lexical_results=lexical_results,
     )
 
-    scores = [
-        result.rrf_score
-        for result in results
-    ]
+    scores = [result.rrf_score for result in results]
 
     assert scores == sorted(
         scores,
@@ -557,17 +405,9 @@ async def test_hybrid_search_calls_both_retrievers() -> None:
 
     lexical_results = []
 
-    search.vector_search.search = (
-        AsyncMock(
-            return_value=vector_results
-        )
-    )
+    search.vector_search.search = AsyncMock(return_value=vector_results)
 
-    search.lexical_search.search = (
-        AsyncMock(
-            return_value=lexical_results
-        )
-    )
+    search.lexical_search.search = AsyncMock(return_value=lexical_results)
 
     results = await search.search(
         query="travel policy",
@@ -616,17 +456,9 @@ async def test_hybrid_search_returns_fused_results() -> None:
         )
     ]
 
-    search.vector_search.search = (
-        AsyncMock(
-            return_value=vector_results
-        )
-    )
+    search.vector_search.search = AsyncMock(return_value=vector_results)
 
-    search.lexical_search.search = (
-        AsyncMock(
-            return_value=lexical_results
-        )
-    )
+    search.lexical_search.search = AsyncMock(return_value=lexical_results)
 
     results = await search.search(
         query="travel policy",
@@ -638,34 +470,14 @@ async def test_hybrid_search_returns_fused_results() -> None:
 
     result = results[0]
 
-    assert (
-        result.chunk.id
-        == chunk.id
-    )
+    assert result.chunk.id == chunk.id
 
-    assert (
-        result.vector_rank
-        == 1
-    )
+    assert result.vector_rank == 1
 
-    assert (
-        result.lexical_rank
-        == 1
-    )
+    assert result.lexical_rank == 1
 
-    assert (
-        result.vector_score
-        == 0.12
-    )
+    assert result.vector_score == 0.12
 
-    assert (
-        result.lexical_score
-        == 1.8
-    )
+    assert result.lexical_score == 1.8
 
-    assert (
-        result.rrf_score
-        == pytest.approx(
-            2.0 / 61.0
-        )
-    )
+    assert result.rrf_score == pytest.approx(2.0 / 61.0)

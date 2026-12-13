@@ -20,23 +20,15 @@ def test_json_formatter_returns_valid_json() -> None:
         exc_info=None,
     )
 
-    output = formatter.format(
-        record
-    )
+    output = formatter.format(record)
 
     data = json.loads(output)
 
     assert data["level"] == "INFO"
 
-    assert (
-        data["logger"]
-        == "test.logger"
-    )
+    assert data["logger"] == "test.logger"
 
-    assert (
-        data["message"]
-        == "test message"
-    )
+    assert data["message"] == "test message"
 
     assert "timestamp" in data
 
@@ -50,10 +42,7 @@ def test_json_formatter_includes_structured_fields() -> None:
         level=logging.INFO,
         pathname=__file__,
         lineno=20,
-        msg=(
-            "request_completed "
-            "method=%s path=%s status=%d"
-        ),
+        msg=("request_completed method=%s path=%s status=%d"),
         args=(
             "GET",
             "/health",
@@ -62,13 +51,9 @@ def test_json_formatter_includes_structured_fields() -> None:
         exc_info=None,
     )
 
-    record.event = (
-        "request_completed"
-    )
+    record.event = "request_completed"
 
-    record.request_id = (
-        "test-request-id"
-    )
+    record.request_id = "test-request-id"
 
     record.http_method = "GET"
 
@@ -78,41 +63,21 @@ def test_json_formatter_includes_structured_fields() -> None:
 
     record.duration_ms = 2.41
 
-    output = formatter.format(
-        record
-    )
+    output = formatter.format(record)
 
     data = json.loads(output)
 
-    assert (
-        data["event"]
-        == "request_completed"
-    )
+    assert data["event"] == "request_completed"
 
-    assert (
-        data["request_id"]
-        == "test-request-id"
-    )
+    assert data["request_id"] == "test-request-id"
 
-    assert (
-        data["http_method"]
-        == "GET"
-    )
+    assert data["http_method"] == "GET"
 
-    assert (
-        data["http_path"]
-        == "/health"
-    )
+    assert data["http_path"] == "/health"
 
-    assert (
-        data["http_status"]
-        == 200
-    )
+    assert data["http_status"] == 200
 
-    assert (
-        data["duration_ms"]
-        == 2.41
-    )
+    assert data["duration_ms"] == 2.41
 
 
 def test_json_formatter_preserves_message() -> None:
@@ -124,11 +89,7 @@ def test_json_formatter_preserves_message() -> None:
         level=logging.INFO,
         pathname=__file__,
         lineno=30,
-        msg=(
-            "request_completed "
-            "method=%s path=%s "
-            "status=%d"
-        ),
+        msg=("request_completed method=%s path=%s status=%d"),
         args=(
             "GET",
             "/health",
@@ -137,20 +98,11 @@ def test_json_formatter_preserves_message() -> None:
         exc_info=None,
     )
 
-    output = formatter.format(
-        record
-    )
+    output = formatter.format(record)
 
     data = json.loads(output)
 
-    assert (
-        data["message"]
-        == (
-            "request_completed "
-            "method=GET path=/health "
-            "status=200"
-        )
-    )
+    assert data["message"] == ("request_completed method=GET path=/health status=200")
 
 
 def test_json_formatter_includes_exception() -> None:
@@ -158,12 +110,9 @@ def test_json_formatter_includes_exception() -> None:
     formatter = JSONFormatter()
 
     try:
-        raise RuntimeError(
-            "internal test failure"
-        )
+        raise RuntimeError("internal test failure")
 
     except RuntimeError:
-
         record = logging.LogRecord(
             name="test.logger",
             level=logging.ERROR,
@@ -171,35 +120,20 @@ def test_json_formatter_includes_exception() -> None:
             lineno=50,
             msg="request failed",
             args=(),
-            exc_info=__import__(
-                "sys"
-            ).exc_info(),
+            exc_info=__import__("sys").exc_info(),
         )
 
-    output = formatter.format(
-        record
-    )
+    output = formatter.format(record)
 
     data = json.loads(output)
 
-    assert (
-        data["message"]
-        == "request failed"
-    )
+    assert data["message"] == "request failed"
 
-    assert (
-        "exception" in data
-    )
+    assert "exception" in data
 
-    assert (
-        "RuntimeError"
-        in data["exception"]
-    )
+    assert "RuntimeError" in data["exception"]
 
-    assert (
-        "internal test failure"
-        in data["exception"]
-    )
+    assert "internal test failure" in data["exception"]
 
 
 def test_json_formatter_does_not_create_sensitive_fields() -> None:
@@ -216,13 +150,9 @@ def test_json_formatter_does_not_create_sensitive_fields() -> None:
         exc_info=None,
     )
 
-    record.event = (
-        "authentication"
-    )
+    record.event = "authentication"
 
-    output = formatter.format(
-        record
-    )
+    output = formatter.format(record)
 
     data = json.loads(output)
 

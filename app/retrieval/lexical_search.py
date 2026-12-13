@@ -25,7 +25,6 @@ class LexicalSearchResult:
 
 
 class LexicalSearch:
-
     def __init__(
         self,
         session: AsyncSession,
@@ -64,34 +63,23 @@ class LexicalSearch:
             select(
                 DocumentChunk,
                 Document.name,
-                score.cast(Float).label(
-                    "score"
-                ),
+                score.cast(Float).label("score"),
             )
             .join(
                 Document,
-                Document.id
-                == DocumentChunk.document_id,
+                Document.id == DocumentChunk.document_id,
             )
             .where(
-                DocumentChunk.tenant_id
-                == tenant_id,
-                Document.tenant_id
-                == tenant_id,
-                Document.status
-                == DocumentStatus.INDEXED,
-                document_vector
-                .op("@@")(search_query),
+                DocumentChunk.tenant_id == tenant_id,
+                Document.tenant_id == tenant_id,
+                Document.status == DocumentStatus.INDEXED,
+                document_vector.op("@@")(search_query),
             )
-            .order_by(
-                score.desc()
-            )
+            .order_by(score.desc())
             .limit(top_k)
         )
 
-        result = await self.session.execute(
-            statement
-        )
+        result = await self.session.execute(statement)
 
         rows = result.all()
 

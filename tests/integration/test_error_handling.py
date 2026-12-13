@@ -28,18 +28,11 @@ async def override_get_current_user() -> AuthenticatedUser:
 
 def test_application_error_returns_structured_response() -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = override_get_current_user
+    app.dependency_overrides[get_current_user] = override_get_current_user
 
     try:
-        with patch(
-            "app.api.routes.chat.RAGService"
-        ) as mock_service_class:
-
-            mock_service = (
-                mock_service_class.return_value
-            )
+        with patch("app.api.routes.chat.RAGService") as mock_service_class:
+            mock_service = mock_service_class.return_value
 
             mock_service.answer = AsyncMock(
                 side_effect=AppError(
@@ -51,9 +44,7 @@ def test_application_error_returns_structured_response() -> None:
 
             response = client.post(
                 "/chat",
-                params={
-                    "question": "Test question"
-                },
+                params={"question": "Test question"},
             )
 
         assert response.status_code == 400
@@ -76,30 +67,17 @@ def test_application_error_returns_structured_response() -> None:
 
 def test_unexpected_error_returns_generic_500() -> None:
 
-    app.dependency_overrides[
-        get_current_user
-    ] = override_get_current_user
+    app.dependency_overrides[get_current_user] = override_get_current_user
 
     try:
-        with patch(
-            "app.api.routes.chat.RAGService"
-        ) as mock_service_class:
+        with patch("app.api.routes.chat.RAGService") as mock_service_class:
+            mock_service = mock_service_class.return_value
 
-            mock_service = (
-                mock_service_class.return_value
-            )
-
-            mock_service.answer = AsyncMock(
-                side_effect=RuntimeError(
-                    "secret internal failure"
-                )
-            )
+            mock_service.answer = AsyncMock(side_effect=RuntimeError("secret internal failure"))
 
             response = client.post(
                 "/chat",
-                params={
-                    "question": "Test question"
-                },
+                params={"question": "Test question"},
             )
 
         assert response.status_code == 500
@@ -109,16 +87,11 @@ def test_unexpected_error_returns_generic_500() -> None:
         assert data == {
             "error": {
                 "code": "internal_server_error",
-                "message": (
-                    "An unexpected error occurred."
-                ),
+                "message": ("An unexpected error occurred."),
             }
         }
 
-        assert (
-            "secret internal failure"
-            not in response.text
-        )
+        assert "secret internal failure" not in response.text
 
     finally:
         app.dependency_overrides.pop(

@@ -10,9 +10,7 @@ def hash_password(
     Hash a plaintext password using Argon2.
     """
 
-    return password_hash.hash(
-        password
-    )
+    return password_hash.hash(password)
 
 
 def verify_password(
