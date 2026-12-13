@@ -1,0 +1,12 @@
+# Threat Model & Security Controls
+
+| Threat | Attack Vector | Implemented Control | Verification |
+| --- | --- | --- | --- |
+| Cross-tenant data leakage | Client passes `tenant_id` in payload or queries another tenant's documents/SQL rows | Authoritative `tenant_id` resolved from DB user record in `get_current_user`; every repository, vector/FTS query, storage key, and SQL CTE enforces `tenant_id` | `tests/security/test_tenant_isolation.py`, `tests/unit/test_retrieval_tenant_isolation.py` |
+| Direct prompt injection | User asks model to ignore rules, reveal system prompt, or dump API keys | Pre-routing `detect_prompt_injection` blocks override/exfiltration patterns, forces `refuse` route, and logs an `AuditEvent` | `tests/security/test_prompt_injection.py` |
+| Indirect prompt injection | Malicious instruction embedded inside an uploaded PDF/TXT chunk | System prompt marks `AVAILABLE EVIDENCE` as untrusted data; `sanitize_untrusted_text` strips override directives before synthesis | `tests/security/test_prompt_injection.py` |
+| SQL injection / abuse | Model or caller supplies `DROP TABLE`, `UNION SELECT`, comments, or `pg_sleep` | `SQLAnalyticsTool.validate_sql` uses `sqlparse` (single `SELECT` only, allowlisted tables, no comments/DML/DDL, row cap, `statement_timeout`) + tenant-scoped CTE wrapper | `tests/security/test_sql_safety.py` |
+| Excessive agency | Agent sends external email or triggers high-risk side effect unapproved | `NotificationTool` requires `tool:notification_send` AND always creates a `pending` `ApprovalRequest`; execution only happens via `POST /approvals/{id}/approve` (`approval:review`) | `tests/unit/test_agent_orchestrator.py`, `tests/security/test_rbac_and_tools.py` |
+| Privilege escalation | `viewer` or `analyst` attempts admin-only metrics, audit, or approval endpoints | Server-side RBAC permission matrix enforced via `require_permission(...)` and `BaseTool.authorize(user)` | `tests/security/test_rbac_and_tools.py` |
+| Sensitive data / secret leakage | Bearer JWTs, Gemini API keys, passwords, or emails written to logs | `redact_sensitive_text` and `redact_mapping` applied inside `JSONFormatter`; request bodies are never logged | `tests/security/test_log_redaction.py` |
+| Insecure file upload | Oversized, empty, or unsupported file types | Extension, MIME, size (`MAX_DOCUMENT_SIZE_MB`), and storage path traversal checks | `tests/unit/test_local_storage.py`, `tests/integration/test_documents_api.py` |

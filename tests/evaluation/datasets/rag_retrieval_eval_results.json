@@ -1,0 +1,162 @@
+[
+  {
+    "case_id": "refund_policy_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "support_sla_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "travel_policy_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "security_policy_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "company_faq_01",
+    "retrieval": {
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    "passed": false
+  },
+  {
+    "case_id": "activepieces_basics_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_platform_rules_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_questions_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_trigger_memory_01",
+    "retrieval": {
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    "passed": false
+  },
+  {
+    "case_id": "activepieces_design_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_build_flow_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_question_tests_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_question_setup_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_prefilled_values_01",
+    "retrieval": {
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    "passed": false
+  },
+  {
+    "case_id": "activepieces_scoring_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_approval_01",
+    "retrieval": {
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    "passed": false
+  },
+  {
+    "case_id": "activepieces_silent_mistakes_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_testing_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_credits_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  },
+  {
+    "case_id": "activepieces_docs_source_truth_01",
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    "passed": true
+  }
+]

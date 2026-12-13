@@ -1,0 +1,27 @@
+[
+  {
+    "id": "refund-001",
+    "question": "What is the enterprise refund period?",
+    "expected_answer": "30 calendar days",
+    "expected_sources": [
+      "refund_policy.pdf"
+    ],
+    "type": "direct_factual"
+  },
+  {
+    "id": "refund-002",
+    "question": "Does the policy mention refunds after 90 days?",
+    "expected_answer": "No sufficient evidence",
+    "expected_sources": [],
+    "type": "unanswerable"
+  },
+  {
+    "id": "refund-003",
+    "question": "What exception applies to enterprise customers?",
+    "expected_answer": "...",
+    "expected_sources": [
+      "refund_policy.pdf"
+    ],
+    "type": "multi_hop"
+  }
+]

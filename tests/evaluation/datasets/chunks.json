@@ -1,0 +1,162 @@
+[
+  {
+    "chunk_id": "c80207cf-b309-46dd-abeb-e482df6affae",
+    "document_id": "216267dd-85c3-409c-a359-0410471786b4",
+    "document_name": "01_Refund_and_Return_Policy.pdf",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Enterprise Refund and Return Policy\nPolicy Overview\nEnterprise customers may request a refund within 30 calendar days of the original purchase date. Refund\nrequests submitted after 30 days are normally not eligible unless an approved exception applies.\nEligibility\nThe product must be returned in its original condition where a physical return is required. Digital subscriptions\nmust not have been materially consumed beyond the applicable trial or cancellation terms.\nExceptions\nAn exception may be approved when a billing error is confirmed by the Finance team or when a service\noutage materially prevents use of the purchased service.\nProcessing Time\nApproved refunds are normally processed within 5 to 10 business days after approval. The time for the funds\nto appear in the customer's account may depend on the payment provider."
+  },
+  {
+    "chunk_id": "67ade7ac-23d6-409c-9675-8804c66d92d9",
+    "document_id": "89f3a450-dd33-4f38-961e-f4ae5a0ded80",
+    "document_name": "02_Support_SLA_Policy.pdf",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Customer Support SLA Policy\nPriority Levels\nP1 Critical incidents affect a major production service or a large number of customers. The initial response\ntarget for P1 incidents is 30 minutes.\nP2 High Priority\nP2 incidents significantly affect a customer workflow but do not cause a complete service outage. The initial\nresponse target is 4 business hours.\nP3 Normal Priority\nP3 requests include normal product questions, configuration requests, and non-critical defects. The initial\nresponse target is 1 business day.\nEscalation\nIf a P1 incident has not received an engineering owner within 60 minutes, the support lead should escalate it\nto the incident manager."
+  },
+  {
+    "chunk_id": "94963d93-ef41-4f9e-b89f-b0e10df94594",
+    "document_id": "c280ce64-8564-4f7e-8e37-747f8597c448",
+    "document_name": "03_Employee_Travel_Policy.pdf",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Employee Travel and Expense Policy\nAir Travel\nDomestic economy-class airfare should normally be booked through the approved corporate travel process.\nBusiness-class travel requires prior approval from a department head.\nAccommodation\nEmployees may claim reasonable hotel expenses up to INR 6,000 per night for domestic business travel\nunless a higher limit is approved in advance.\nMeals\nThe standard domestic meal allowance is INR 900 per travel day. Alcoholic beverages are not reimbursable.\nExpense Submission\nTravel expenses should be submitted within 15 calendar days after the employee returns from the trip.\nReceipts are required for individual expenses above INR 1,000."
+  },
+  {
+    "chunk_id": "8e17b820-bb14-4b57-8e22-cf5a2b9bfa62",
+    "document_id": "1daf48d8-1ab0-4091-9fb6-7488dd89dc88",
+    "document_name": "04_Product_Security_Overview.pdf",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Product Security Overview\nAuthentication\nProduction applications require authenticated access. Administrative actions should use role-based\nauthorization and must be auditable.\nData Protection\nCustomer data should be encrypted in transit using TLS and encrypted at rest using the organization's\napproved cloud storage and database controls.\nIncident Response\nSecurity incidents should be reported to the security response team as soon as they are discovered.\nHigh-severity incidents require documented investigation and remediation.\nData Retention\nCustomer documents are retained according to the contract and applicable retention policy. Deleted\ndocuments should not remain accessible through normal application retrieval paths."
+  },
+  {
+    "chunk_id": "3bf3a196-7579-42be-acf3-8727c16df496",
+    "document_id": "4cfad7b0-cf82-494f-95d7-eef6467280bb",
+    "document_name": "05_Company_FAQ.txt",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Company FAQ\n\nWorking Hours\nThe standard support working hours are Monday through Friday, 9:00 AM to 6:00 PM IST.\n\nPassword Reset\nUsers can request a password reset from the sign-in page. Password reset links expire after 30 minutes.\n\nAccount Ownership\nOnly authorized account administrators can change the legal organization name associated with an account.\n\nDocument Upload\nSupported knowledge-base documents may include PDF and UTF-8 text files. Uploaded documents are processed asynchronously."
+  },
+  {
+    "chunk_id": "362a7b46-5b00-4ac9-b581-63f1295bfb70",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 0,
+    "page_number": 1,
+    "content": "Gravity\nBuilding Agents on ActivePieces\nA short guide for anyone building an agent for the marketplace, including first-time ActivePieces\nusers.\nThis is a quick summary. For the latest and most complete information, always check the docs at\ngravity.fast/docs. The docs are updated as the platform changes, so treat them as the source of truth.\n1. Get to know ActivePieces first\nActivePieces is an open-source automation tool. You build a flow: one trigger that starts it, followed by\nsteps that run in order. Everything is made of pieces. A piece is one app or utility with triggers (ways to\nstart a flow) and actions (things it can do). Every step's output is available to the steps after it.\nStudy ready-made workflows in the template gallery and copy patterns from them.\nWhen unsure what a piece or field does, look it up at activepieces.com/docs instead of guessing.\nIf you build with an AI assistant like Claude Desktop or Cursor, connect it to ActivePieces through MCP\nat activepieces.com/mcp/a"
+  },
+  {
+    "chunk_id": "5dbfeb30-7e36-4a4d-a15b-7ca493daab19",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 1,
+    "page_number": 1,
+    "content": "instead of guessing.\nIf you build with an AI assistant like Claude Desktop or Cursor, connect it to ActivePieces through MCP\nat activepieces.com/mcp/activepieces. Your assistant can then work with ActivePieces directly, which\nmakes it much better at helping you build and debug.\n2. Platform rules\nOne flow, one trigger. Only the first flow in your file runs. If your idea needs two triggers, fold the\nsecond into the first.\nSupported triggers: Web Form, Webhook, Schedule, Manual, and app triggers.\nNot supported: chat triggers, file uploads, audio, Tables (use Google Sheets) and Database (use a real\ndatabase piece like MongoDB).\nAI must use the platform's own AI piece. Direct OpenAI, Anthropic, Gemini and other commercial AI\npieces are blocked. The universal AI piece already offers those models.\nConnections must be one-click sign-ins. Never ask a user for an API key.\n3. Agent assignment guidelines\nEvery agent you submit is reviewed against these rules.\n1. Ask only for one-click sign-ins. OA"
+  },
+  {
+    "chunk_id": "884bdb64-8b0c-4421-ba44-863c31fd9b3d",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 2,
+    "page_number": 1,
+    "content": "k a user for an API key.\n3. Agent assignment guidelines\nEvery agent you submit is reviewed against these rules.\n1. Ask only for one-click sign-ins. OAuth (Google, Slack, Notion, HubSpot) or no account at all (RSS,\npublic pages, webhooks). If a source offers two paths, take the OAuth one.\n2. Ask four questions or fewer. Only what the agent genuinely cannot work without, in plain language.\nDepth belongs in the flow, not in the form.\n3. Create everything the agent needs yourself. On the first run, create the sheet or folder with the exact\ncolumns, one example row, and send the user the link. Users enter data, never structure.\n4. Never make people take extra effort. Users will not do homework. An agent that says \"upload your\nbank statement every month\" gets fed twice, then goes quiet, and it looks like the platform broke. That"
+  },
+  {
+    "chunk_id": "f3cd083e-3d09-463b-9bed-1989c0dfc6e3",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 3,
+    "page_number": 2,
+    "content": "statement already arrives in their Gmail, so go get it there. Almost everything an agent needs is already\nin the user's inbox, calendar or Drive. Ask for repeated effort only when the user gets something back\nimmediately or is simply replying to a question the agent asked.\n5. Give it a real trigger. A schedule, an inbox event, a file drop, a new sheet row, a webhook. Set up once,\nnever started again. The trigger is what makes it an agent instead of a tool.\n6. Make it remember. Save what each run did so the next run builds on it instead of repeating it. An\ninvoice chaser that forgets yesterday's reminder spams the client daily.\n7. Put approval gates where they belong. Anything that messages a third party or touches money waits\nfor a one-tap yes. Everything internal runs free. See the Approvals section below.\n8. Check AI-built work before you upload it. AI assistants confidently invent pieces, actions and settings\nthat do not exist. Run the whole flow on real data and watch every step su"
+  },
+  {
+    "chunk_id": "d719d53e-2f42-4db4-bab7-ee536e527b33",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 4,
+    "page_number": 2,
+    "content": "ou upload it. AI assistants confidently invent pieces, actions and settings\nthat do not exist. Run the whole flow on real data and watch every step succeed. No green end-to-end\nrun means not done.\n9. Never hardcode anything. Anything that changes from user to user (an email, a sheet, a price, a date)\nmust be a variable, never a value you typed while testing.\n4. Design before you open the editor\nRead the problem statement carefully, more than once. Most bad agents are the wrong thing built\nquickly.\nWrite down the edge cases: the first run, no new data, duplicates, a failed step, and what happens\nwhen the job is done.\nSum up the agent in one or two sentences: what comes in, what happens, what goes out.\nDecide the one trigger, the questions (four or fewer), what the agent creates for itself, and what it\nremembers between runs.\nSketch the steps in order before building. Fixing a bad shape later is painful.\n5. Build the flow\nKeep the main path flat, reading top to bottom. Use a Router for d"
+  },
+  {
+    "chunk_id": "919b2522-a3b8-414e-aa2f-2ade265503b5",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 5,
+    "page_number": 2,
+    "content": "ps in order before building. Fixing a bad shape later is painful.\n5. Build the flow\nKeep the main path flat, reading top to bottom. Use a Router for decisions and put shared steps after it,\nnot copied into every branch.\nMath, dates, counting and sorting go in a Code step. It is exact, instant and free. Use AI only for\njudgement: writing, classifying, summarising.\nFirst run sets everything up: create the sheet or folder with headers and one example row, then\nmessage the user the link.\nUse the Storage piece with FLOW scope (RUN scope is wiped every run). Store one state object, save\nit at the end of every run, and add a \"have I already done this?\" check near the start so re-runs do not\nduplicate work.\nTurn on \"Continue on failure\" for optional steps and leave it off for the ones that matter. Add a fallback\nthat still tells the user something honest. If the user's answers are missing, do nothing at all.\n6. Choosing the questions to ask\nPut every value your flow needs through these seven t"
+  },
+  {
+    "chunk_id": "b5cea036-e168-48a2-be9a-2c59f5b612bf",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 6,
+    "page_number": 2,
+    "content": "g honest. If the user's answers are missing, do nothing at all.\n6. Choosing the questions to ask\nPut every value your flow needs through these seven tests. The moment one says don't ask, remove it."
+  },
+  {
+    "chunk_id": "d6d0867a-df1f-4050-9769-cf5fa9d75be2",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 7,
+    "page_number": 3,
+    "content": "#\nTest\nIf yes\n1\nCan the agent get it from the connection?\nDon't ask.\n2\nCan the agent create it itself?\nDon't ask. Create and name it yourself.\n3\nCan the agent work it out from data it receives?\nDon't ask. Let it decide.\n4\nDoes the platform already ask it?\nDon't ask. The schedule has its own picker.\n5\nSame answer for nearly everyone?\nDon't ask. Hardcode or default it.\n6\nIs it a credential: key, token, password?\nNever ask. Use a one-click sign-in.\n7\nJust a preference where any value works?\nPrefer a default.\nWhat survives is usually two or three questions, fitting one of three shapes: the target (where output\ngoes), the subject (what to work on), or the limit (a number that changes behaviour).\nNever ask for: keys or passwords, anything technical about your flow (step names, IDs, JSON, URLs),\npermission to create things, anything the AI judges better than the user can describe, or two things in\none question.\nWording: use the user's words (\"Where should we send the daily report?\", not \"Reci"
+  },
+  {
+    "chunk_id": "89792fa3-cfa0-4d27-9af7-13dcaf69180b",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 8,
+    "page_number": 3,
+    "content": "s better than the user can describe, or two things in\none question.\nWording: use the user's words (\"Where should we send the daily report?\", not \"Recipient address\"),\nask one thing, always add a description with a real example, use dropdowns for fixed choices, and\nmark required fields.\nFinal check: a stranger can answer everything in under a minute, a wrong answer does not break the\nagent, and no question contains a word from your flow.\n7. Setting the questions up on Gravity\nA question is one plain field on one step marked \"Ask user\". Text, number, dropdown, checkbox, date\nand list fields work. A JSON object field can never be asked. Use one step per answer.\nUse a Web Form trigger whenever possible. It is the easiest way to create questions.\nIf you can't, add a Storage Get step per value with a key nothing else writes, put the value in Default\nValue, and name the step in plain English. It acts as a constant with an askable field.\nIf a value is used in several places, point them all at"
+  },
+  {
+    "chunk_id": "470147c6-7e69-4991-9eea-c5d00dca1a74",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 9,
+    "page_number": 3,
+    "content": "fault\nValue, and name the step in plain English. It acts as a constant with an askable field.\nIf a value is used in several places, point them all at one step, or use Bind to fan one answer out to the\nsame property on several nodes.\nThe field list shows property names, not step names, so toggle \"Ask user\" and write the question one\nfield at a time to keep them attached correctly. Question in the question box, example in the description\nbox.\nClear your test values before publishing. Whatever sits in a field becomes every user's pre-filled\nanswer."
+  },
+  {
+    "chunk_id": "6c756a48-c216-4e74-8a29-f035bfb39631",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 10,
+    "page_number": 4,
+    "content": "8. Getting a good score\nPart\nPoints\nWhat it is\nQuality\n50\nAn AI reads your run's final output and rates it\nReliability\n25\nDid the run succeed\nSpeed\n12.5\nHow long the run took\nCost\n12.5\nCredits used\nThe last step must output the actual result as text, on the main path. Never end on a Gmail, Sheets or\nSlack step; those return an id even when the agent worked perfectly. Ask AI, Code, Data Mapper or\nWebhook Return Response all work.\nMake the output a finished deliverable: titled and structured, a short summary plus the concrete\nresults, not a wall of text.\nSpeed and cost are mostly AI text volume. Cap output length on every AI step, put word limits in\nprompts, and use a small model for mechanical work like classifying and extracting.\nTrim what you feed the AI. Pass the part a step needs, not the whole page or thread. Blowing a model's\ncontext limit errors out, usually only on real data.\nStore unchanged data instead of regenerating it, batch writes into one insert, check links with HEAD not"
+  },
+  {
+    "chunk_id": "22b2a9bb-d6bd-4f3e-b5bc-e5a5f5c3896e",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 11,
+    "page_number": 4,
+    "content": "limit errors out, usually only on real data.\nStore unchanged data instead of regenerating it, batch writes into one insert, check links with HEAD not\nGET, and skip AI calls when there is nothing to process.\n9. Approvals\nAnything that messages a third party or touches money waits for a human yes. Internal work runs free. A\npaused run costs nothing, so waiting is always safe.\nApproval email is the default: it shows exactly what is about to happen with Approve and Reject links.\nOne email per batch, never one per item.\nSlack approval when the user lives in Slack (Teams, Discord and Telegram have equivalents).\nEditable draft when the user tweaks messages: create it in their Gmail drafts so they edit and send it\nthemselves.\nReply confirmation when you need information, not permission: ask by email, read the reply in the\nsame thread.\nIf no answer comes, time out gracefully and remind once at most. Silence never means yes.\nDo not use the \"Approval (Legacy)\" piece or the Chat UI trigger.\n10. M"
+  },
+  {
+    "chunk_id": "385791f3-3340-4765-a836-734fa2a57f0b",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 12,
+    "page_number": 4,
+    "content": "er comes, time out gracefully and remind once at most. Silence never means yes.\nDo not use the \"Approval (Legacy)\" piece or the Chat UI trigger.\n10. Mistakes that break things silently\nMixed piece versions. The same piece must use the same version everywhere or the file will not\nimport.\nMade-up condition names. Use only what the editor offers. There is no \"does not exactly match\": put\nthe skip case in the condition and the real work in \"Otherwise\".\nTo test for empty, use Does Not Exist, not a comparison with an empty string.\nDo not reference a loop's item outside the loop, and check an app actually has the action you need\nbefore designing around it."
+  },
+  {
+    "chunk_id": "321b0d44-15f6-490a-9358-a297f08d78a9",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 13,
+    "page_number": 5,
+    "content": "When asking AI for JSON, say: return raw JSON only, no code fences, no explanation. Then parse with\na JSON step.\n11. Test before you submit\nTest each step as you build it, and check the Input tab, not just the Output. Most bugs are visible there.\nRun it twice. The second run is where duplicate bugs show up.\nTest the unhappy paths on purpose: missing answers, no data, a dead link, a failing step, and the worst\nrealistic input.\nFor agents that remember, seed the stored state by hand to test later runs without waiting days.\nMake the run you submit a good one. The reviewer only sees one run.\n12. Frequently asked questions\nI see \"Key limit exceeded (total limit)\" or my credits are over. What is this?\nYour ActivePieces credits are used up. Two options:\nFree (recommended): create a new ActivePieces account, export your workflow, and continue there.\nEvery new account gets 200 free credits, and you can do this as many times as you want.\nPaid: ActivePieces sells 1,000 credits for $1 (around Rs 9"
+  },
+  {
+    "chunk_id": "25666179-c9ed-4c57-97e7-b33996d76a9a",
+    "document_id": "d8b38ac9-eb83-4ad0-878d-9b0b44abfb26",
+    "document_name": "Building-Agents-on-ActivePieces-Guide.pdf",
+    "chunk_index": 14,
+    "page_number": 5,
+    "content": "re.\nEvery new account gets 200 free credits, and you can do this as many times as you want.\nPaid: ActivePieces sells 1,000 credits for $1 (around Rs 96). That $1 goes to ActivePieces, not Gravity.\nGravity will compensate you the amount if both conditions are met: your agent scores more than 35\nwith the in-house scorer, and you can show proof of the $1 transaction.\nIs this a job or a paid internship?\nYes. This is a paid internship that Gravity offers to talented builders. The stipend depends on your build\nquality and performance.\nThis guide covers the essentials. For full details on builder questions, the Bind feature, supported and blocked\npieces, approval patterns and everything else, read the docs at gravity.fast/docs. The docs always have the\nlatest information."
+  }
+]

@@ -1,0 +1,230 @@
+{
+  "cases": [
+    {
+      "case_id": "refund_policy_01",
+      "question": "How long after the original purchase date can an enterprise customer normally request a refund?",
+      "expected_chunk_ids": [
+        "c80207cf-b309-46dd-abeb-e482df6affae"
+      ],
+      "expected_answer": "Enterprise customers may normally request a refund within 30 calendar days of the original purchase date. Requests after 30 days are normally not eligible unless an approved exception applies.",
+      "expected_citations": [
+        "c80207cf-b309-46dd-abeb-e482df6affae"
+      ]
+    },
+    {
+      "case_id": "support_sla_01",
+      "question": "What is the initial response target for a P1 critical support incident?",
+      "expected_chunk_ids": [
+        "67ade7ac-23d6-409c-9675-8804c66d92d9"
+      ],
+      "expected_answer": "The initial response target for a P1 critical incident is 30 minutes.",
+      "expected_citations": [
+        "67ade7ac-23d6-409c-9675-8804c66d92d9"
+      ]
+    },
+    {
+      "case_id": "travel_policy_01",
+      "question": "What is the maximum standard hotel expense employees may claim per night for domestic business travel?",
+      "expected_chunk_ids": [
+        "94963d93-ef41-4f9e-b89f-b0e10df94594"
+      ],
+      "expected_answer": "Employees may claim reasonable hotel expenses up to INR 6,000 per night for domestic business travel, unless a higher limit is approved in advance.",
+      "expected_citations": [
+        "94963d93-ef41-4f9e-b89f-b0e10df94594"
+      ]
+    },
+    {
+      "case_id": "security_policy_01",
+      "question": "How should customer data be protected both in transit and at rest?",
+      "expected_chunk_ids": [
+        "8e17b820-bb14-4b57-8e22-cf5a2b9bfa62"
+      ],
+      "expected_answer": "Customer data should be encrypted in transit using TLS and encrypted at rest using the organization's approved cloud storage and database controls.",
+      "expected_citations": [
+        "8e17b820-bb14-4b57-8e22-cf5a2b9bfa62"
+      ]
+    },
+    {
+      "case_id": "company_faq_01",
+      "question": "How long do password reset links remain valid?",
+      "expected_chunk_ids": [
+        "3bf3a196-7579-42be-acf3-8727c16df496"
+      ],
+      "expected_answer": "Password reset links expire after 30 minutes.",
+      "expected_citations": [
+        "3bf3a196-7579-42be-acf3-8727c16df496"
+      ]
+    },
+    {
+      "case_id": "activepieces_basics_01",
+      "question": "What is ActivePieces according to the guide, and how is a flow structured?",
+      "expected_chunk_ids": [
+        "362a7b46-5b00-4ac9-b581-63f1295bfb70"
+      ],
+      "expected_answer": "ActivePieces is an open-source automation tool. A flow has one trigger that starts it, followed by steps that run in order, with everything made of pieces containing triggers and actions.",
+      "expected_citations": [
+        "362a7b46-5b00-4ac9-b581-63f1295bfb70"
+      ]
+    },
+    {
+      "case_id": "activepieces_platform_rules_01",
+      "question": "Which triggers are supported by the guide, and are chat triggers supported?",
+      "expected_chunk_ids": [
+        "5dbfeb30-7e36-4a4d-a15b-7ca493daab19"
+      ],
+      "expected_answer": "Supported triggers include Web Form, Webhook, Schedule, Manual, and app triggers. Chat triggers are not supported.",
+      "expected_citations": [
+        "5dbfeb30-7e36-4a4d-a15b-7ca493daab19"
+      ]
+    },
+    {
+      "case_id": "activepieces_questions_01",
+      "question": "How many questions should an agent ask the user according to the assignment guidelines?",
+      "expected_chunk_ids": [
+        "884bdb64-8b0c-4421-ba44-863c31fd9b3d"
+      ],
+      "expected_answer": "An agent should ask four questions or fewer, and only questions it genuinely cannot work without, using plain language.",
+      "expected_citations": [
+        "884bdb64-8b0c-4421-ba44-863c31fd9b3d"
+      ]
+    },
+    {
+      "case_id": "activepieces_trigger_memory_01",
+      "question": "What makes an ActivePieces workflow an agent rather than just a tool?",
+      "expected_chunk_ids": [
+        "f3cd083e-3d09-463b-9bed-1989c0dfc6e3"
+      ],
+      "expected_answer": "The guide says an agent should have a real trigger such as a schedule, inbox event, file drop, new sheet row, or webhook, set up once so it does not need to be started again.",
+      "expected_citations": [
+        "f3cd083e-3d09-463b-9bed-1989c0dfc6e3"
+      ]
+    },
+    {
+      "case_id": "activepieces_design_01",
+      "question": "What should be decided before building an agent flow in the editor?",
+      "expected_chunk_ids": [
+        "d719d53e-2f42-4db4-bab7-ee536e527b33"
+      ],
+      "expected_answer": "The guide recommends understanding the problem and edge cases, summarizing what comes in, what happens, and what goes out, deciding the trigger, questions, created resources and memory, and sketching the steps in order before building.",
+      "expected_citations": [
+        "d719d53e-2f42-4db4-bab7-ee536e527b33"
+      ]
+    },
+    {
+      "case_id": "activepieces_build_flow_01",
+      "question": "Which kinds of work should use a Code step instead of AI, and what should Storage FLOW scope be used for?",
+      "expected_chunk_ids": [
+        "919b2522-a3b8-414e-aa2f-2ade265503b5"
+      ],
+      "expected_answer": "Math, dates, counting, and sorting should go in a Code step because it is exact, instant, and free. Storage with FLOW scope should be used to persist state across runs; RUN scope is wiped every run.",
+      "expected_citations": [
+        "919b2522-a3b8-414e-aa2f-2ade265503b5"
+      ]
+    },
+    {
+      "case_id": "activepieces_question_tests_01",
+      "question": "What is the purpose of the seven tests used when deciding whether to ask a user for a value?",
+      "expected_chunk_ids": [
+        "b5cea036-e168-48a2-be9a-2c59f5b612bf",
+        "d6d0867a-df1f-4050-9769-cf5fa9d75be2"
+      ],
+      "expected_answer": "The seven tests determine whether a value should be asked for at all. If the agent can obtain it from a connection, create it, work it out from received data, or the platform already asks for it, the user should not be asked; credentials must never be requested, and preferences should generally have a default.",
+      "expected_citations": [
+        "b5cea036-e168-48a2-be9a-2c59f5b612bf",
+        "d6d0867a-df1f-4050-9769-cf5fa9d75be2"
+      ]
+    },
+    {
+      "case_id": "activepieces_question_setup_01",
+      "question": "What field types can be used for user questions on Gravity, and what field type can never be asked?",
+      "expected_chunk_ids": [
+        "89792fa3-cfa0-4d27-9af7-13dcaf69180b"
+      ],
+      "expected_answer": "Text, number, dropdown, checkbox, date, and list fields can be used for questions. A JSON object field can never be asked.",
+      "expected_citations": [
+        "89792fa3-cfa0-4d27-9af7-13dcaf69180b"
+      ]
+    },
+    {
+      "case_id": "activepieces_prefilled_values_01",
+      "question": "What should be done with test values before publishing an agent?",
+      "expected_chunk_ids": [
+        "470147c6-7e69-4991-9eea-c5d00dca1a74"
+      ],
+      "expected_answer": "Clear test values before publishing because anything left in a field becomes every user's pre-filled answer.",
+      "expected_citations": [
+        "470147c6-7e69-4991-9eea-c5d00dca1a74"
+      ]
+    },
+    {
+      "case_id": "activepieces_scoring_01",
+      "question": "How are Quality, Reliability, Speed, and Cost weighted in the guide's scoring system?",
+      "expected_chunk_ids": [
+        "6c756a48-c216-4e74-8a29-f035bfb39631"
+      ],
+      "expected_answer": "Quality is 50 points, Reliability is 25 points, Speed is 12.5 points, and Cost is 12.5 points.",
+      "expected_citations": [
+        "6c756a48-c216-4e74-8a29-f035bfb39631"
+      ]
+    },
+    {
+      "case_id": "activepieces_approval_01",
+      "question": "When does an ActivePieces workflow need a human approval according to the guide?",
+      "expected_chunk_ids": [
+        "22b2a9bb-d6bd-4f3e-b5bc-e5a5f5c3896e"
+      ],
+      "expected_answer": "Anything that messages a third party or touches money should wait for a human yes. Internal work can run without approval.",
+      "expected_citations": [
+        "22b2a9bb-d6bd-4f3e-b5bc-e5a5f5c3896e"
+      ]
+    },
+    {
+      "case_id": "activepieces_silent_mistakes_01",
+      "question": "How should an ActivePieces flow test for an empty value, and what loop-reference mistake should be avoided?",
+      "expected_chunk_ids": [
+        "385791f3-3340-4765-a836-734fa2a57f0b"
+      ],
+      "expected_answer": "Use Does Not Exist rather than comparing with an empty string, and do not reference a loop's item outside the loop.",
+      "expected_citations": [
+        "385791f3-3340-4765-a836-734fa2a57f0b"
+      ]
+    },
+    {
+      "case_id": "activepieces_testing_01",
+      "question": "What does the guide recommend testing before submitting an agent?",
+      "expected_chunk_ids": [
+        "321b0d44-15f6-490a-9358-a297f08d78a9"
+      ],
+      "expected_answer": "Test each step and inspect the Input tab, run the workflow twice to catch duplicates, intentionally test unhappy paths such as missing answers and failed steps, and make the submitted run a good one.",
+      "expected_citations": [
+        "321b0d44-15f6-490a-9358-a297f08d78a9"
+      ]
+    },
+    {
+      "case_id": "activepieces_credits_01",
+      "question": "What does the guide say about the free and paid ActivePieces credit options?",
+      "expected_chunk_ids": [
+        "321b0d44-15f6-490a-9358-a297f08d78a9",
+        "25666179-c9ed-4c57-97e7-b33996d76a9a"
+      ],
+      "expected_answer": "The guide says a new ActivePieces account gets 200 free credits. It also states that ActivePieces sells 1,000 credits for $1, and that Gravity may compensate the $1 if the agent scores more than 35 with the in-house scorer and proof of the transaction is provided.",
+      "expected_citations": [
+        "321b0d44-15f6-490a-9358-a297f08d78a9",
+        "25666179-c9ed-4c57-97e7-b33996d76a9a"
+      ]
+    },
+    {
+      "case_id": "activepieces_docs_source_truth_01",
+      "question": "Where does the guide say builders should look for the latest and most complete ActivePieces information, and why?",
+      "expected_chunk_ids": [
+        "362a7b46-5b00-4ac9-b581-63f1295bfb70",
+        "25666179-c9ed-4c57-97e7-b33996d76a9a"
+      ],
+      "expected_answer": "The guide says to check the documentation at gravity.fast/docs for the latest and most complete information because the docs are updated as the platform changes and are the source of truth.",
+      "expected_citations": [
+        "362a7b46-5b00-4ac9-b581-63f1295bfb70",
+        "25666179-c9ed-4c57-97e7-b33996d76a9a"
+      ]
+    }
+  ]
+}
