@@ -7,7 +7,6 @@ from typing import Any
 
 from app.ai.llm.base import LLMProvider
 
-
 logger = logging.getLogger(__name__)
 
 

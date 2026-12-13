@@ -26,7 +26,6 @@ from app.models.workflow import (
     ToolExecution,
 )
 
-
 __all__ = [
     "ApprovalRequest",
     "AuditEvent",

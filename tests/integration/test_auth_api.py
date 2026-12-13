@@ -10,7 +10,6 @@ from app.auth.service import (
 from app.config.settings import get_settings
 from app.main import app
 
-
 client = TestClient(app)
 
 

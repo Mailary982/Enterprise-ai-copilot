@@ -24,7 +24,6 @@ from app.auth.service import (
 )
 from app.db.session import get_db
 
-
 router = APIRouter(
     prefix="/auth",
     tags=["authentication"],

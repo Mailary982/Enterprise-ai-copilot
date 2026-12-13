@@ -20,7 +20,6 @@ from app.retrieval.lexical_search import (
     LexicalSearch,
 )
 
-
 TENANT_A = uuid.UUID(
     "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
 )

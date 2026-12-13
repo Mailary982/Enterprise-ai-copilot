@@ -20,7 +20,6 @@ from app.retrieval.hybrid_search import HybridSearch
 from app.retrieval.lexical_search import LexicalSearch
 from app.retrieval.vector_search import VectorSearch
 
-
 logger = logging.getLogger(__name__)
 
 

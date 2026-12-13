@@ -9,7 +9,6 @@ from app.db.session import get_db
 from app.main import app
 from app.rag.schemas import Citation
 
-
 client = TestClient(app)
 
 

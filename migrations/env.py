@@ -1,10 +1,9 @@
+import sys
 from logging.config import fileConfig
 from pathlib import Path
-import sys
 
 from alembic import context
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
 sys.path.append(
     str(Path(__file__).resolve().parents[1])
@@ -12,8 +11,6 @@ sys.path.append(
 
 from app.config.settings import get_settings
 from app.db.base import Base
-import app.models
-
 
 config = context.config
 

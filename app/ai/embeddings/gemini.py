@@ -10,7 +10,6 @@ from google.genai import types
 from app.ai.embeddings.base import EmbeddingProvider
 from app.config.settings import get_settings
 
-
 # ---------------------------------------------------------------------------
 # Shared query-embedding cache
 # ---------------------------------------------------------------------------

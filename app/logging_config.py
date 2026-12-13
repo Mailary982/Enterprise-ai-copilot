@@ -1,11 +1,10 @@
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.config.settings import get_settings
 from app.observability.redaction import redact_mapping, redact_sensitive_text
-
 
 _RESERVED_LOG_RECORD_FIELDS = {
     "name",
@@ -55,7 +54,7 @@ class JSONFormatter(logging.Formatter):
             "timestamp": (
                 datetime.fromtimestamp(
                     record.created,
-                    tz=timezone.utc,
+                    tz=UTC,
                 ).isoformat()
             ),
             "level": record.levelname,

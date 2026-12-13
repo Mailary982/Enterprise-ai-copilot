@@ -7,7 +7,6 @@ from app.auth.dependencies import get_current_user
 from app.auth.schemas import AuthenticatedUser
 from app.main import app
 
-
 client = TestClient(
     app,
     raise_server_exceptions=False,

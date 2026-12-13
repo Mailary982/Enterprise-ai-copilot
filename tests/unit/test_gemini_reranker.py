@@ -7,7 +7,6 @@ import pytest
 from app.rag.gemini_reranker import (
     GeminiReranker,
     RerankItem,
-    RerankResponse,
     RerankResult,
 )
 from app.rag.schemas import (

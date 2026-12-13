@@ -10,7 +10,6 @@ from app.evaluation.dataset import EvaluationDatasetLoader
 from app.evaluation.rag_adapter import RAGRetrievalEvaluationAdapter
 from app.rag.service import RAGService
 
-
 TENANT_ID = UUID("00000000-0000-0000-0000-000000000001")
 
 FAILED_CASE_IDS = {

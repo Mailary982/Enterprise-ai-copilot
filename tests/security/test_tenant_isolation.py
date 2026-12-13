@@ -9,7 +9,6 @@ from app.auth.schemas import AuthenticatedUser
 from app.db.session import get_db
 from app.main import app
 
-
 client = TestClient(app)
 
 

@@ -41,7 +41,6 @@ from app.services.ingestion_service import (
     IngestionService,
 )
 
-
 router = APIRouter(
     prefix="/documents",
     tags=["documents"],

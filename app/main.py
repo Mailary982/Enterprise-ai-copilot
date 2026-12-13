@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import (
     AppError,
@@ -43,8 +44,6 @@ from app.auth.routes import (
 from app.logging_config import (
     configure_logging,
 )
-from fastapi.middleware.cors import CORSMiddleware
-
 
 configure_logging()
 

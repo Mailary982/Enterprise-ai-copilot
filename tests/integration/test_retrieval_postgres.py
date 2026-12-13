@@ -20,7 +20,6 @@ from app.retrieval.vector_search import (
     VectorSearch,
 )
 
-
 TENANT_A = uuid.UUID(
     "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
 )

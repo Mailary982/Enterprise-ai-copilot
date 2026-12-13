@@ -64,14 +64,14 @@ class CalculatorTool(BaseTool):
             raise ToolValidationError("Invalid arithmetic expression.") from exc
 
         result = cls._eval_node(tree.body)
-        if isinstance(result, bool) or not isinstance(result, (int, float)):
+        if isinstance(result, bool) or not isinstance(result, int | float):
             raise ToolValidationError("Expression must evaluate to a number.")
         return float(result)
 
     @classmethod
     def _eval_node(cls, node: ast.AST) -> Any:
         if isinstance(node, ast.Constant):
-            if isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            if isinstance(node.value, int | float) and not isinstance(node.value, bool):
                 return node.value
             raise ToolValidationError("Only numeric constants are permitted.")
 
@@ -83,7 +83,7 @@ class CalculatorTool(BaseTool):
             right = cls._eval_node(node.right)
             if isinstance(node.op, ast.Pow) and abs(right) > _MAX_EXPONENT:
                 raise ToolValidationError("Exponent exceeds safe limit.")
-            if isinstance(node.op, (ast.Div, ast.FloorDiv, ast.Mod)) and right == 0:
+            if isinstance(node.op, ast.Div | ast.FloorDiv | ast.Mod) and right == 0:
                 raise ToolValidationError("Division by zero is not allowed.")
             return op_func(left, right)
 

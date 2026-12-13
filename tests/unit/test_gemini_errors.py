@@ -1,4 +1,3 @@
-import pytest
 
 from app.ai.llm.gemini import (
     LLMServiceUnavailableError,

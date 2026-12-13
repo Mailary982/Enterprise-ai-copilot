@@ -12,7 +12,6 @@ from app.observability.tracing import (
     set_current_trace_id,
 )
 
-
 logger = logging.getLogger(
     "enterprise_ai_copilot.http"
 )

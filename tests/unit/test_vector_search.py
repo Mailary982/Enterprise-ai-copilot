@@ -8,7 +8,6 @@ from app.retrieval.vector_search import (
     VectorSearchResult,
 )
 
-
 TENANT_ID = uuid.UUID(
     "00000000-0000-0000-0000-000000000001"
 )

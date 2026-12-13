@@ -6,7 +6,6 @@ import json
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 from app.agents.orchestrator import CopilotOrchestrator

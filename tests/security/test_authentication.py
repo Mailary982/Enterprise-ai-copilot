@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, patch
 
 import jwt
@@ -14,7 +14,6 @@ from app.auth.schemas import AuthenticatedUser
 from app.config.settings import get_settings
 from app.db.session import get_db
 from app.main import app
-
 
 client = TestClient(app)
 
@@ -142,7 +141,7 @@ def test_expired_token_returns_401() -> None:
     settings = get_settings()
 
     now = datetime.now(
-        timezone.utc
+        UTC
     )
 
     token = jwt.encode(

@@ -1,6 +1,6 @@
+import uuid
 from collections.abc import Callable, Coroutine
 from typing import Any
-import uuid
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -15,7 +15,6 @@ from app.auth.rbac import Permission, resolve_role
 from app.auth.schemas import AuthenticatedUser
 from app.db.session import get_db
 from app.models.user import User
-
 
 bearer_scheme = HTTPBearer(
     auto_error=False

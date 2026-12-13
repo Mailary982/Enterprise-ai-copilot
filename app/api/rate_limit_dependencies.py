@@ -4,7 +4,6 @@ from app.api.rate_limit import (
     InMemoryRateLimiter,
 )
 
-
 AUTH_RATE_LIMITER = InMemoryRateLimiter(
     max_requests=5,
     window_seconds=60,

@@ -5,24 +5,20 @@ Revises: bf9c348b4019
 Create Date: 2026-08-29
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
 from pgvector.sqlalchemy import Vector
 
-
 revision: str = "0ba8be2d75a6"
-down_revision: Union[str, Sequence[str], None] = (
-    "bf9c348b4019"
-)
+down_revision: str | Sequence[str] | None = "bf9c348b4019"
 
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
-
     op.alter_column(
         "document_chunks",
         "meta_data",
@@ -40,7 +36,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-
     op.drop_column(
         "document_chunks",
         "embedding",

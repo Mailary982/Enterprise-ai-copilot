@@ -6,7 +6,6 @@ import pytest
 from app.retrieval.lexical_search import LexicalSearch
 from app.retrieval.vector_search import VectorSearch
 
-
 TENANT_A = uuid.UUID(
     "00000000-0000-0000-0000-000000000001"
 )

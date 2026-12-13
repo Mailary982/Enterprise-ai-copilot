@@ -1,4 +1,3 @@
-import uuid
 from dataclasses import dataclass
 
 from app.models.document_chunk import DocumentChunk

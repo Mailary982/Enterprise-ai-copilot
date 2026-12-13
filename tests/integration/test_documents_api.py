@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -14,7 +14,6 @@ from app.models.document import (
     Document,
     DocumentStatus,
 )
-
 
 TENANT_A = uuid.UUID(
     "00000000-0000-0000-0000-000000000001"
@@ -83,7 +82,7 @@ def make_document(
 ) -> Document:
 
     now = datetime.now(
-        timezone.utc
+        UTC
     )
 
     return Document(

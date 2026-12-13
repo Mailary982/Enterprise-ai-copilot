@@ -21,7 +21,7 @@ class EvaluationExecutor(Protocol):
     async def __call__(
         self,
         case: EvaluationCase,
-    ) -> "EvaluationObservation":
+    ) -> EvaluationObservation:
         ...
 
 

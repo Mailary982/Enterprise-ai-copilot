@@ -15,7 +15,6 @@ from app.retrieval.vector_search import (
     VectorSearchResult,
 )
 
-
 TENANT_ID = uuid.UUID(
     "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
 )
